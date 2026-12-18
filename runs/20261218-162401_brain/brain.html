@@ -1,0 +1,250 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consolidating brain</title><style>:root {
+  --bg: #f7f6f3; --card: #ffffff; --fg: #1d1d1b; --muted: #6b6a66; --line: #e3e1dc;
+  --accent: #2f6fdb; --good: #1f8a4c; --bad: #c2412d; --warn: #b7791f;
+  --verbal: #c27a12; --snap: #2f6fdb; --soft: #8a4fd1; --start: #6b6a66;
+  --band: rgba(47, 111, 219, 0.08);
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #151514; --card: #1e1e1c; --fg: #ecebe7; --muted: #9b9a95; --line: #33322f;
+    --accent: #6c9cf0; --good: #4cc27f; --bad: #ec7a63; --warn: #e0a84a;
+    --verbal: #e0a84a; --snap: #6c9cf0; --soft: #b28af0; --start: #9b9a95;
+    --band: rgba(108, 156, 240, 0.10);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #151514; --card: #1e1e1c; --fg: #ecebe7; --muted: #9b9a95; --line: #33322f;
+  --accent: #6c9cf0; --good: #4cc27f; --bad: #ec7a63; --warn: #e0a84a;
+  --verbal: #e0a84a; --snap: #6c9cf0; --soft: #b28af0; --start: #9b9a95;
+  --band: rgba(108, 156, 240, 0.10);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+a { color: var(--accent); }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--sans); }
+header { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; padding: 16px 20px 8px; }
+header h1 { margin: 0; font-size: 20px; letter-spacing: -0.01em; }
+header .meta { color: var(--muted); font-size: 13px; }
+main { padding: 8px 20px 40px; max-width: 1280px; margin: 0 auto; }
+h2 { font-size: 16px; margin: 28px 0 8px; }
+h3 { font-size: 14px; margin: 18px 0 6px; color: var(--muted); font-weight: 600; }
+p.note { color: var(--muted); font-size: 13px; margin: 4px 0 10px; max-width: 80ch; }
+.tabs { display: flex; gap: 4px; margin-left: auto; }
+.tabs button, .seg button, .chip, .btn {
+  font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--card); color: var(--fg);
+  border-radius: 8px; padding: 5px 10px; cursor: pointer;
+}
+.tabs button[aria-pressed="true"], .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.layout { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start; }
+@media (max-width: 820px) { .layout { grid-template-columns: 1fr; } }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+.panel label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+.panel input[type=text] { width: 100%; font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip small { color: var(--muted); font-family: var(--mono); margin-left: 4px; }
+.prog .chip { background: var(--bg); }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.slider { display: grid; grid-template-columns: 52px 1fr 40px; gap: 8px; align-items: center; font-size: 13px; }
+.slider input { width: 100%; }
+.slider output { font-family: var(--mono); font-size: 12px; text-align: right; }
+.trace { display: flex; flex-direction: column; gap: 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.card .head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.card .head b { font-size: 15px; }
+.card .cue { font-family: var(--mono); color: var(--muted); font-size: 13px; }
+.verdict { font-size: 12px; padding: 1px 8px; border-radius: 99px; border: 1px solid currentColor; }
+.verdict.good { color: var(--good); } .verdict.bad { color: var(--bad); } .verdict.none { color: var(--muted); }
+.tops { display: grid; grid-template-columns: minmax(60px, auto) 1fr 46px; gap: 2px 8px; font-size: 13px; margin-top: 8px; max-width: 460px; }
+.tops .w { font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar { height: 10px; border-radius: 3px; background: var(--line); position: relative; overflow: hidden; align-self: center; }
+.bar > i { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 3px; }
+.num { font-family: var(--mono); font-size: 12px; text-align: right; }
+.stats { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 8px; }
+.stats b { color: var(--fg); font-family: var(--mono); font-weight: 600; }
+.lens { margin-top: 10px; }
+.lens .cells { display: grid; gap: 2px; }
+.lens .cell { height: 26px; border-radius: 3px; border: 1px solid var(--line); position: relative; font-size: 9px; font-family: var(--mono);
+  display: flex; align-items: flex-end; justify-content: center; overflow: hidden; color: var(--fg); }
+.lens .cell.win { background-image: linear-gradient(var(--band), var(--band)); }
+.lens .cell.commit { outline: 2px solid var(--fg); outline-offset: -1px; }
+.lens .axis { display: grid; gap: 2px; font-size: 9px; color: var(--muted); font-family: var(--mono); text-align: center; }
+.lens .cap { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.handoff { margin: 0 0 0 26px; padding: 8px 0 8px 18px; border-left: 2px dashed var(--line); font-size: 13px; }
+.pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 99px; color: #fff; }
+.pill.verbal { background: var(--verbal); } .pill.snap { background: var(--snap); } .pill.soft { background: var(--soft); }
+.pill.start, .pill.text { background: var(--start); }
+.handoff .why { color: var(--muted); margin-left: 6px; }
+.mix { display: inline-flex; gap: 6px; flex-wrap: wrap; margin-left: 6px; font-family: var(--mono); font-size: 12px; }
+.mix span { border: 1px solid var(--line); border-radius: 6px; padding: 0 5px; }
+.checked { font-size: 12px; color: var(--warn); margin-top: 6px; }
+details { font-size: 13px; margin-top: 6px; } details summary { cursor: pointer; color: var(--muted); }
+pre { font-family: var(--mono); font-size: 12px; white-space: pre-wrap; background: var(--bg); padding: 8px; border-radius: 8px; margin: 6px 0; }
+table { border-collapse: collapse; font-size: 13px; margin: 6px 0 4px; }
+th, td { padding: 4px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+th { color: var(--muted); font-weight: 600; font-size: 12px; }
+td.n { font-family: var(--mono); text-align: right; }
+td.heat { font-family: var(--mono); text-align: right; }
+.scroll { overflow-x: auto; }
+.use { display: inline-flex; height: 10px; width: 120px; border-radius: 3px; overflow: hidden; background: var(--line); vertical-align: middle; }
+.use i { display: block; height: 100%; }
+.legend { display: flex; gap: 12px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.empty { color: var(--muted); font-size: 14px; padding: 30px 0; }
+</style></head><body><header><h1>Consolidating brain</h1>
+<span class="meta">does sleep move inner speech into silent thought?</span></header>
+<main id="rep"></main><script>// The creature's habits and its days, as HTML (used by the headless report and the live world).
+const cesc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const cf = (x, d = 2) => (x === null || x === undefined) ? "–" : Number(x).toFixed(d);
+const SERIES = [
+  ["creature", "var(--fg)", 3], ["always snap", "var(--snap)", 1.5], ["always verbal", "var(--verbal)", 1.5],
+  ["adaptive (p1)", "var(--muted)", 1.5], ["aware (op change)", "var(--good)", 1.5],
+];
+
+function curveSVG(history, field = "score") {
+  if (!history || !history.length) return `<p class="note">No days yet.</p>`;
+  const W = 560, H = 220, P = {l: 44, r: 14, t: 12, b: 30};
+  const pts = name => history.map(d => name === "creature" ? d[field] : (d.ghosts && d.ghosts[name] ? d.ghosts[name][field] : null));
+  const all = SERIES.flatMap(([n]) => pts(n)).filter(v => v !== null);
+  let lo = Math.min(...all), hi = Math.max(...all);
+  if (hi - lo < 0.05) { lo -= 0.05; hi += 0.05; }
+  const x = i => P.l + (history.length === 1 ? (W - P.l - P.r) / 2 : i * (W - P.l - P.r) / (history.length - 1));
+  const y = v => P.t + (hi - v) * (H - P.t - P.b) / (hi - lo);
+  const ticks = [lo, (lo + hi) / 2, hi];
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px" role="img" aria-label="daily ${field}">`;
+  s += ticks.map(t => `<line x1="${P.l}" x2="${W - P.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${P.l - 6}" y="${y(t) + 4}" font-size="10" text-anchor="end" fill="var(--muted)">${t.toFixed(2)}</text>`).join("");
+  s += history.map((d, i) => `<text x="${x(i)}" y="${H - 10}" font-size="10" text-anchor="middle" fill="var(--muted)">${d.day}</text>`).join("");
+  for (const [name, col, w] of SERIES) {
+    const v = pts(name);
+    if (v.every(q => q === null)) continue;
+    const path = v.map((q, i) => q === null ? "" : `${i ? "L" : "M"}${x(i).toFixed(1)},${y(q).toFixed(1)}`).join("");
+    s += `<path d="${path}" fill="none" stroke="${col}" stroke-width="${w}"/>`;
+    s += v.map((q, i) => q === null ? "" : `<circle cx="${x(i)}" cy="${y(q)}" r="${name === "creature" ? 3.5 : 2.2}" fill="${col}"><title>${cesc(name)}, day ${history[i].day}: ${q.toFixed(3)}</title></circle>`).join("");
+  }
+  s += `</svg><div class="legend">${SERIES.map(([n, c]) => `<span><i style="background:${c}"></i>${cesc(n)}</span>`).join("")}</div>`;
+  return s;
+}
+
+function habitTableHTML(st, flash) {
+  const keys = Object.keys(st.values || {}).sort();
+  if (!keys.length) return `<p class="note">No habits yet: every hand-off uses the p1 rule until the creature has slept.</p>`;
+  const routes = ["snap", "soft", "verbal"];
+  const rows = keys.map(k => {
+    const [chg, op, bin] = k.split("|");
+    const d = st.values[k];
+    const means = routes.map(r => d[r] ? d[r][0] / d[r][1] : null);
+    const best = st.table[k];
+    const cells = routes.map((r, i) => {
+      const m = means[i];
+      const n = d[r] ? d[r][1] : 0;
+      const a = m === null ? 0 : Math.max(0, Math.min(1, (m + 0.6) / 1.4));
+      return `<td class="heat" style="background: color-mix(in srgb, var(--${r}) ${Math.round(60 * a)}%, transparent);${best === r ? "outline:2px solid var(--fg);outline-offset:-2px" : ""}" title="${cesc(r)}: mean ${cf(m, 3)} over ${n} dreams">${cf(m)}</td>`;
+    }).join("");
+    return `<tr${flash && flash.includes(k) ? ' class="flash"' : ""}><td>${chg === "change" ? "changes to" : "repeats"}</td><td>${cesc(op)}</td><td>${cesc(bin)}</td>${cells}<td>${best ? `<span class="pill ${best}">${best}</span>` : `<span class="note">p1 rule</span>`}</td><td class="n">${d.snap ? d.snap[1] : 0}</td></tr>`;
+  }).join("");
+  return `<div class="scroll"><table><tr><th>operation</th><th>next op</th><th>last step</th><th>snap</th><th>soft</th><th>verbal</th><th>habit</th><th>dreams</th></tr>${rows}</table></div>
+    <p class="note">Mean dream score (right = 1, minus ${cf(st.cost)} per forward pass) when that route was forced at a hand-off with this key. Outlined: the habit.</p>`;
+}
+
+function daysTableHTML(history) {
+  if (!history || !history.length) return "";
+  const names = SERIES.slice(1).map(s => s[0]);
+  const rows = history.map(d => `<tr><td class="n">${d.day}</td><td class="n"><b>${cf(d.score, 3)}</b></td><td class="n">${cf(d.right)}</td><td class="n">${cf(d.passes)}</td><td class="n">${Math.round(100 * (d.from_habit || 0))}%</td>
+    ${names.map(n => d.ghosts && d.ghosts[n] ? `<td class="n">${cf(d.ghosts[n].score, 3)}</td>` : `<td>–</td>`).join("")}</tr>`).join("");
+  return `<div class="scroll"><table><tr><th>day</th><th>creature score</th><th>right</th><th>passes</th><th>from habits</th>${names.map(n => `<th>${cesc(n)}</th>`).join("")}</tr>${rows}</table></div>`;
+}
+
+function renderCreature(R) {
+  const st = R.creature;
+  const h = st.history;
+  const mean = (f, from) => { const v = h.slice(from).map(f).filter(x => x !== null && x !== undefined); return v.length ? v.reduce((a, b) => a + b) / v.length : null; };
+  const out = [];
+  out.push(`<p class="note">${h.length} days of ${R.settings.per_day} new stones each; a right answer is worth 1 and every forward pass costs ${cf(st.cost)}. ${R.minutes} min.</p>`);
+  out.push(`<h2>Daily score</h2>${curveSVG(h, "score")}`);
+  if (h.length > 1) {
+    out.push(`<p class="note">After the first night (days 2–${h[h.length - 1].day}), mean score: creature ${cf(mean(d => d.score, 1), 3)}; ${SERIES.slice(1).map(([n]) => `${cesc(n)} ${cf(mean(d => d.ghosts[n] ? d.ghosts[n].score : null, 1), 3)}`).join("; ")}.</p>`);
+  }
+  out.push(`<h2>Right answers per day</h2>${curveSVG(h, "right")}`);
+  out.push(`<h2>Days</h2>${daysTableHTML(h)}`);
+  out.push(`<h2>Habits after the last night</h2>${habitTableHTML(st)}`);
+  return out.join("");
+}
+</script><script>// The consolidating brain's days and nights (used by the headless report and the live world).
+function lineChart(labels, series, opts = {}) {
+  const W = 560, H = opts.h || 220, P = {l: 44, r: 14, t: 12, b: 30};
+  const all = series.flatMap(s => s.values).filter(v => v !== null && v !== undefined);
+  if (!all.length) return `<p class="note">Nothing yet.</p>`;
+  let lo = opts.lo ?? Math.min(...all), hi = opts.hi ?? Math.max(...all);
+  if (hi - lo < 0.05) { lo -= 0.05; hi += 0.05; }
+  const n = labels.length;
+  const x = i => P.l + (n === 1 ? (W - P.l - P.r) / 2 : i * (W - P.l - P.r) / (n - 1));
+  const y = v => P.t + (hi - v) * (H - P.t - P.b) / (hi - lo);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px" role="img">`;
+  s += [lo, (lo + hi) / 2, hi].map(t => `<line x1="${P.l}" x2="${W - P.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${P.l - 6}" y="${y(t) + 4}" font-size="10" text-anchor="end" fill="var(--muted)">${t.toFixed(2)}</text>`).join("");
+  s += labels.map((l, i) => `<text x="${x(i)}" y="${H - 10}" font-size="10" text-anchor="middle" fill="var(--muted)">${l}</text>`).join("");
+  for (const se of series) {
+    const v = se.values;
+    if (v.every(q => q === null || q === undefined)) continue;
+    let d = "", pen = false;
+    v.forEach((q, i) => { if (q === null || q === undefined) { pen = false; return; } d += `${pen ? "L" : "M"}${x(i).toFixed(1)},${y(q).toFixed(1)}`; pen = true; });
+    s += `<path d="${d}" fill="none" stroke="${se.color}" stroke-width="${se.width || 1.5}" ${se.dash ? 'stroke-dasharray="5 4"' : ""}/>`;
+    s += v.map((q, i) => q === null || q === undefined ? "" : `<circle cx="${x(i)}" cy="${y(q)}" r="${se.width > 2 ? 3.5 : 2.2}" fill="${se.color}"><title>${cesc(se.name)}, ${labels[i]}: ${q.toFixed(3)}</title></circle>`).join("");
+  }
+  s += `</svg><div class="legend">${series.map(se => `<span><i style="background:${se.color}"></i>${cesc(se.name)}</span>`).join("")}</div>`;
+  return s;
+}
+
+const GHOST_COLORS = {"always snap": "var(--snap)", "always verbal": "var(--verbal)", "adaptive (p1)": "var(--muted)",
+  "aware (op change)": "var(--good)", "always snap, consolidated": "var(--soft)"};
+
+function dayChart(h, field) {
+  const series = [{name: "brain (habits + consolidation)", color: "var(--fg)", width: 3, values: h.map(d => d[field])},
+    {name: "twin (habits only)", color: "var(--warn)", width: 2, dash: true, values: h.map(d => d.twin ? d.twin[field] : null)}];
+  for (const [g, c] of Object.entries(GHOST_COLORS)) series.push({name: g, color: c, values: h.map(d => d.ghosts && d.ghosts[g] ? d.ghosts[g][field] : null)});
+  return lineChart(h.map(d => d.day), series);
+}
+
+function gapChart(nights) {
+  const L = nights.map(n => n.night);
+  const g = k => nights.map(n => n.gaps ? n.gaps[k] : null);
+  return lineChart(L, [
+    {name: "gear shift: snap (adapted)", color: "var(--snap)", width: 2.5, values: g("shift snap")},
+    {name: "gear shift: soft", color: "var(--soft)", values: g("shift soft")},
+    {name: "gear shift: verbal", color: "var(--verbal)", width: 2.5, values: g("shift verbal")},
+    {name: "groove: snap (adapted)", color: "var(--snap)", dash: true, values: g("groove snap")},
+    {name: "groove: verbal", color: "var(--verbal)", dash: true, values: g("groove verbal")},
+  ], {lo: 0, hi: 1});
+}
+
+function nightsTable(nights) {
+  if (!nights || !nights.length) return "";
+  const rows = nights.map(n => `<tr><td class="n">${n.night}</td><td class="n">${n.dreams}</td><td class="n">${cf(n.gaps["shift snap"])} / ${cf(n.gaps["shift verbal"])}</td><td class="n">${n.gaps["shift n"]}</td>
+    <td class="n">${n.buffer ?? "–"} (${n.shift_cases ?? 0})</td><td class="n">${n.trained ? `${cf(n.loss_first, 3)} → ${cf(n.loss_last, 3)}` : "–"}</td>
+    <td class="n">${n.trained ? `${cf(n.before.shift_agree)} → ${cf(n.after.shift_agree)}` : "–"}</td><td class="n">${n.trained ? `${cf(n.before.groove_agree)} → ${cf(n.after.groove_agree)}` : "–"}</td>
+    <td>${Object.entries(n.changed || {}).map(([k, [a, b]]) => `${cesc(k.replaceAll("|", " · "))}: ${a || "p1"}→<b>${b}</b>`).join("<br>")}</td></tr>`).join("");
+  return `<div class="scroll"><table><tr><th>night</th><th>dreams</th><th>gear shifts right: snap / verbal</th><th>n</th><th>buffer (shifts)</th><th>loss</th><th>shift agreement</th><th>groove agreement</th><th>habits changed</th></tr>${rows}</table></div>
+  <p class="note">"Gear shifts right" comes from that night's dreams, before its consolidation: new stones, with the adapter from earlier nights. Agreement (does the adapted snap's top token match the target's) is measured on the newest training cases, so it is an in-sample check, not a test.</p>`;
+}
+
+function renderBrain(R) {
+  const b = R.brain, h = b.history, out = [];
+  const mean = (f, from) => { const v = h.slice(from).map(f).filter(x => x !== null && x !== undefined); return v.length ? v.reduce((a, c) => a + c) / v.length : null; };
+  out.push(`<p class="note">${h.length} days of ${R.settings.per_day} new stones; right = 1, each forward pass −${cf(b.cost)}. Consolidation: rank ${R.settings.rank}, ${R.settings.steps} steps a night. ${R.minutes} min.</p>`);
+  out.push(`<h2>Daily score</h2>${dayChart(h, "score")}`);
+  if (h.length > 1) {
+    const names = Object.keys(GHOST_COLORS);
+    out.push(`<p class="note">Days 2–${h[h.length - 1].day}, mean score: brain ${cf(mean(d => d.score, 1), 3)}, twin ${cf(mean(d => d.twin ? d.twin.score : null, 1), 3)}; ${names.map(n => `${cesc(n)} ${cf(mean(d => d.ghosts[n] ? d.ghosts[n].score : null, 1), 3)}`).join("; ")}.</p>`);
+  }
+  out.push(`<h2>Gear shifts in the dreams, night by night</h2><p class="note">How often a stone comes out right when each route is forced at a hand-off where the operation changes (solid) or repeats (dashed).</p>${gapChart(b.nights || [])}`);
+  out.push(`<h2>Nights</h2>${nightsTable(b.nights)}`);
+  out.push(`<h2>Passes per stone</h2>${dayChart(h, "passes")}`);
+  out.push(`<h2>Right answers per day</h2>${dayChart(h, "right")}`);
+  out.push(`<h2>The brain's habits</h2>${habitTableHTML(b)}`);
+  if (R.twin) out.push(`<h2>The twin's habits</h2>${habitTableHTML(R.twin)}`);
+  return out.join("");
+}
+</script><script>const R = {"settings": {"model": "Qwen/Qwen3-1.7B", "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e", "days": 8, "per_day": 32, "cost": 0.1, "rank": 32, "steps": 60, "batch": 8, "lr": 0.001, "seed": 0, "tiny": false, "out": "d:\\anttiluode\\ConsolidatingBrain\\runs"}, "n_blocks": 28, "brain": {"day": 8, "energy": 10.6, "table": {"same|opposite|sure": "snap", "same|opposite|torn": "soft", "same|next|sure": "snap", "change|next|sure": "snap", "same|next|torn": "soft", "same|next|lost": "soft", "change|kind|sure": "snap", "change|season|sure": "snap", "change|rank|sure": "snap", "change|kind|torn": "snap"}, "history": [{"day": 1, "stones": 32, "right": 0.5625, "passes": 3.0, "score": 0.2625, "habits": 0, "from_habit": 0.0, "ghosts": {"always snap": {"right": 0.53125, "passes": 2.8125, "score": 0.25}, "always verbal": {"right": 0.5625, "passes": 4.65625, "score": 0.09687499999999996}, "adaptive (p1)": {"right": 0.5625, "passes": 3.0, "score": 0.2625}, "aware (op change)": {"right": 0.625, "passes": 3.25, "score": 0.3}, "always snap, consolidated": {"right": 0.53125, "passes": 2.8125, "score": 0.25}}, "twin": {"score": 0.2625, "right": 0.5625, "passes": 3.0}}, {"day": 2, "stones": 32, "right": 0.84375, "passes": 3.5, "score": 0.49375, "habits": 7, "from_habit": 0.9464285714285714, "ghosts": {"always snap": {"right": 0.75, "passes": 2.75, "score": 0.475}, "always verbal": {"right": 0.78125, "passes": 4.53125, "score": 0.328125}, "adaptive (p1)": {"right": 0.75, "passes": 2.875, "score": 0.4625}, "aware (op change)": {"right": 0.78125, "passes": 3.125, "score": 0.46874999999999994}, "always snap, consolidated": {"right": 0.78125, "passes": 2.75, "score": 0.50625}}, "twin": {"score": 0.49375, "right": 0.84375, "passes": 3.5}}, {"day": 3, "stones": 32, "right": 0.71875, "passes": 2.84375, "score": 0.43437499999999996, "habits": 7, "from_habit": 0.9649122807017544, "ghosts": {"always snap": {"right": 0.71875, "passes": 2.78125, "score": 0.440625}, "always verbal": {"right": 0.6875, "passes": 4.5625, "score": 0.23124999999999996}, "adaptive (p1)": {"right": 0.6875, "passes": 2.90625, "score": 0.396875}, "aware (op change)": {"right": 0.65625, "passes": 3.15625, "score": 0.34062499999999996}, "always snap, consolidated": {"right": 0.71875, "passes": 2.78125, "score": 0.440625}}, "twin": {"score": 0.37812499999999993, "right": 0.6875, "passes": 3.09375}}, {"day": 4, "stones": 32, "right": 0.71875, "passes": 2.8125, "score": 0.4375, "habits": 7, "from_habit": 0.9259259259259259, "ghosts": {"always snap": {"right": 0.6875, "passes": 2.6875, "score": 0.41875}, "always verbal": {"right": 0.53125, "passes": 4.375, "score": 0.09374999999999996}, "adaptive (p1)": {"right": 0.71875, "passes": 2.875, "score": 0.43125}, "aware (op change)": {"right": 0.71875, "passes": 3.125, "score": 0.40625}, "always snap, consolidated": {"right": 0.65625, "passes": 2.6875, "score": 0.3875}}, "twin": {"score": 0.40625, "right": 0.6875, "passes": 2.8125}}, {"day": 5, "stones": 32, "right": 0.71875, "passes": 2.71875, "score": 0.44687499999999997, "habits": 8, "from_habit": 0.9454545454545454, "ghosts": {"always snap": {"right": 0.6875, "passes": 2.71875, "score": 0.41562499999999997}, "always verbal": {"right": 0.75, "passes": 4.46875, "score": 0.303125}, "adaptive (p1)": {"right": 0.6875, "passes": 2.78125, "score": 0.409375}, "aware (op change)": {"right": 0.71875, "passes": 3.21875, "score": 0.396875}, "always snap, consolidated": {"right": 0.71875, "passes": 2.71875, "score": 0.44687499999999997}}, "twin": {"score": 0.41562499999999997, "right": 0.6875, "passes": 2.71875}}, {"day": 6, "stones": 32, "right": 0.625, "passes": 2.65625, "score": 0.359375, "habits": 9, "from_habit": 0.9811320754716981, "ghosts": {"always snap": {"right": 0.65625, "passes": 2.65625, "score": 0.390625}, "always verbal": {"right": 0.65625, "passes": 4.375, "score": 0.21874999999999994}, "adaptive (p1)": {"right": 0.65625, "passes": 2.71875, "score": 0.38437499999999997}, "aware (op change)": {"right": 0.65625, "passes": 3.0, "score": 0.35624999999999996}, "always snap, consolidated": {"right": 0.65625, "passes": 2.65625, "score": 0.390625}}, "twin": {"score": 0.359375, "right": 0.625, "passes": 2.65625}}, {"day": 7, "stones": 32, "right": 0.625, "passes": 2.71875, "score": 0.353125, "habits": 9, "from_habit": 0.9636363636363636, "ghosts": {"always snap": {"right": 0.5625, "passes": 2.71875, "score": 0.290625}, "always verbal": {"right": 0.65625, "passes": 4.5625, "score": 0.19999999999999996}, "adaptive (p1)": {"right": 0.59375, "passes": 2.8125, "score": 0.3125}, "aware (op change)": {"right": 0.65625, "passes": 3.21875, "score": 0.334375}, "always snap, consolidated": {"right": 0.59375, "passes": 2.71875, "score": 0.321875}}, "twin": {"score": 0.290625, "right": 0.5625, "passes": 2.71875}}, {"day": 8, "stones": 32, "right": 0.625, "passes": 2.9375, "score": 0.33125, "habits": 10, "from_habit": 1.0, "ghosts": {"always snap": {"right": 0.5625, "passes": 2.9375, "score": 0.26874999999999993}, "always verbal": {"right": 0.5625, "passes": 4.9375, "score": 0.06874999999999996}, "adaptive (p1)": {"right": 0.5625, "passes": 3.125, "score": 0.25}, "aware (op change)": {"right": 0.625, "passes": 3.28125, "score": 0.296875}, "always snap, consolidated": {"right": 0.59375, "passes": 2.9375, "score": 0.3}}, "twin": {"score": 0.271875, "right": 0.59375, "passes": 3.21875}}], "cost": 0.1, "seed": 0, "min_n": 3, "values": {"same|opposite|sure": {"verbal": [36.3, 111], "snap": [45.5, 111], "soft": [45.5, 111]}, "same|opposite|torn": {"verbal": [-0.5, 14], "snap": [1.9, 14], "soft": [2.9, 14]}, "same|next|sure": {"verbal": [30.5, 114], "snap": [45.9, 114], "soft": [45.9, 114]}, "change|next|sure": {"verbal": [1.6, 21], "snap": [5.7, 21], "soft": [4.7, 21]}, "same|next|torn": {"verbal": [-10.4, 80], "snap": [-0.5, 80], "soft": [0.6, 80]}, "same|next|lost": {"verbal": [-10.7, 34], "snap": [-8.5, 34], "soft": [-5.5, 34]}, "change|kind|sure": {"verbal": [37.3, 56], "snap": [38.8, 56], "soft": [35.8, 56]}, "change|rank|torn": {"verbal": [0.0, 2], "snap": [0.2, 2], "soft": [0.2, 2]}, "change|rank|sure": {"verbal": [2.4, 4], "snap": [2.8, 4], "soft": [2.8, 4]}, "change|season|sure": {"verbal": [2.0, 5], "snap": [3.5, 5], "soft": [3.5, 5]}, "change|past|sure": {"verbal": [1.1, 2], "snap": [1.3, 2], "soft": [1.3, 2]}, "change|season|lost": {"verbal": [-0.6, 1], "snap": [-0.5, 1], "soft": [-0.5, 1]}, "change|young|torn": {"verbal": [0.7, 1], "snap": [0.8, 1], "soft": [0.8, 1]}, "change|kind|torn": {"verbal": [2.1, 3], "snap": [2.4, 3], "soft": [2.4, 3]}, "change|young|sure": {"verbal": [0.4, 2], "snap": [1.6, 2], "soft": [1.6, 2]}}, "nights": [{"night": 1, "dreams": 174, "gaps": {"shift snap": 0.7692307692307693, "shift n": 13, "shift soft": 0.7692307692307693, "shift verbal": 0.9230769230769231, "groove snap": 0.4888888888888889, "groove n": 45, "groove soft": 0.5333333333333333, "groove verbal": 0.4888888888888889}, "changed": {"same|opposite|sure": [null, "verbal"], "same|opposite|torn": [null, "snap"], "same|next|sure": [null, "snap"], "change|next|sure": [null, "verbal"], "same|next|torn": [null, "soft"], "same|next|lost": [null, "soft"], "change|kind|sure": [null, "verbal"]}, "new_cases": 58, "buffer": 58, "shift_cases": 13, "trained": true, "loss_first": 0.6469230663962662, "loss_last": 0.003887397877406329, "losses": [1.4771, 0.0011, 1.5357, 0.1324, 0.0883, 0.0165, 0.0117, 0.0192, 0.5849, 0.0031, 0.0657, 0.0405, 0.2311, 0.0285, 0.0104, 0.0099, 0.0147, 0.0051, 0.01, 0.008, 0.0286, 0.0159, 0.0417, 0.0071, 0.017, 0.0049, 0.0058, 0.005, 0.0125, 0.0186, 0.0019, 0.0049, 0.007, 0.0003, 0.0016, 0.0122, 0.0047, 0.0128, 0.0236, 0.0012, 0.0731, 0.0018, 0.0006, 0.002, 0.0029, 0.0004, 0.013, 0.0002, 0.0012, 0.0006, 0.0007, 0.0041, 0.0002, 0.001, 0.0057, 0.0084, 0.0004, 0.003, 0.0037, 0.004], "before": {"shift_agree": 0.9230769230769231, "groove_agree": 1.0}, "after": {"shift_agree": 0.9230769230769231, "groove_agree": 0.96875}, "note": "agreement on the newest buffer cases (training cases: an in-sample check, not a test)"}, {"night": 2, "dreams": 168, "gaps": {"shift snap": 1.0, "shift n": 11, "shift soft": 0.9090909090909091, "shift verbal": 1.0, "groove snap": 0.7111111111111111, "groove n": 45, "groove soft": 0.7333333333333333, "groove verbal": 0.7111111111111111}, "changed": {"same|opposite|sure": ["verbal", "snap"], "change|kind|sure": ["verbal", "snap"]}, "new_cases": 56, "buffer": 114, "shift_cases": 24, "trained": true, "loss_first": 0.005660158768296242, "loss_last": 0.0032601509708911182, "losses": [0.0034, 0.0096, 0.0085, 0.0043, 0.0025, 0.0033, 0.0037, 0.0013, 0.0085, 0.0005, 0.0008, 0.0063, 0.0123, 0.0059, 0.0019, 0.0129, 0.0065, 0.0056, 0.0033, 0.002, 0.0088, 0.0105, 0.0036, 0.0036, 0.004, 0.0013, 0.0035, 0.0021, 0.0024, 0.0058, 0.0017, 0.0039, 0.0021, 0.0035, 0.0023, 0.0018, 0.0058, 0.002, 0.0052, 0.0009, 0.0038, 0.0029, 0.0035, 0.0017, 0.0015, 0.0019, 0.0025, 0.0004, 0.0014, 0.0054, 0.0007, 0.0024, 0.0046, 0.0014, 0.007, 0.0053, 0.0038, 0.0026, 0.0023, 0.0023], "before": {"shift_agree": 0.9583333333333334, "groove_agree": 0.96875}, "after": {"shift_agree": 1.0, "groove_agree": 1.0}, "note": "agreement on the newest buffer cases (training cases: an in-sample check, not a test)"}, {"night": 3, "dreams": 171, "gaps": {"shift snap": 0.8333333333333334, "shift n": 12, "shift soft": 0.8333333333333334, "shift verbal": 0.75, "groove snap": 0.7111111111111111, "groove n": 45, "groove soft": 0.6888888888888889, "groove verbal": 0.7111111111111111}, "changed": {}, "new_cases": 57, "buffer": 171, "shift_cases": 36, "trained": true, "loss_first": 0.0048209034255705776, "loss_last": 0.0030713851621840147, "losses": [0.0141, 0.0024, 0.0028, 0.001, 0.0039, 0.0114, 0.0012, 0.0037, 0.0109, 0.021, 0.0048, 0.0037, 0.0239, 0.0014, 0.0108, 0.0005, 0.0277, 0.0013, 0.001, 0.0018, 0.0006, 0.0015, 0.0265, 0.0102, 0.0171, 0.0012, 0.0003, 0.0055, 0.0019, 0.0051, 0.0015, 0.0026, 0.0031, 0.0141, 0.0029, 0.0365, 0.0127, 0.0028, 0.0104, 0.0012, 0.0028, 0.0098, 0.0016, 0.6799, 0.0042, 0.6286, 0.016, 0.0055, 0.0123, 0.0041, 1.2354, 0.0093, 0.0033, 0.0024, 0.0034, 0.003, 0.0022, 0.0014, 0.0084, 0.0004], "before": {"shift_agree": 0.96875, "groove_agree": 1.0}, "after": {"shift_agree": 0.96875, "groove_agree": 1.0}, "note": "agreement on the newest buffer cases (training cases: an in-sample check, not a test)"}, {"night": 4, "dreams": 162, "gaps": {"shift snap": 0.8571428571428571, "shift n": 14, "shift soft": 0.8571428571428571, "shift verbal": 0.7857142857142857, "groove snap": 0.6, "groove n": 40, "groove soft": 0.65, "groove verbal": 0.5}, "changed": {"change|next|sure": ["verbal", "snap"], "change|season|sure": [null, "snap"]}, "new_cases": 54, "buffer": 225, "shift_cases": 50, "trained": true, "loss_first": 0.06457645697519183, "loss_last": 0.010272566601634026, "losses": [0.0024, 0.3125, 0.0035, 0.0017, 0.0028, 0.0021, 0.0302, 0.0231, 0.0251, 0.363, 0.003, 0.0027, 0.1234, 0.0098, 0.0085, 0.0057, 0.0205, 0.0103, 0.0007, 0.0336, 0.0011, 0.0064, 0.0051, 0.0006, 0.0032, 0.0029, 0.0039, 0.003, 0.001, 0.0023, 0.0046, 0.0127, 0.0078, 0.0009, 0.3571, 0.0061, 0.0064, 0.0484, 0.0047, 0.0115, 0.0064, 0.007, 0.013, 0.0047, 0.0169, 0.0111, 0.0109, 0.0193, 0.0267, 0.0053, 0.0051, 0.0322, 0.0144, 0.925, 0.0099, 0.022, 0.012, 0.0071, 0.0062, 0.0041], "before": {"shift_agree": 0.90625, "groove_agree": 0.9375}, "after": {"shift_agree": 0.9375, "groove_agree": 0.96875}, "note": "agreement on the newest buffer cases (training cases: an in-sample check, not a test)"}, {"night": 5, "dreams": 165, "gaps": {"shift snap": 0.8666666666666667, "shift n": 15, "shift soft": 0.8, "shift verbal": 0.8, "groove snap": 0.65, "groove n": 40, "groove soft": 0.65, "groove verbal": 0.675}, "changed": {"change|rank|sure": [null, "snap"]}, "new_cases": 55, "buffer": 280, "shift_cases": 65, "trained": true, "loss_first": 0.27907776297070086, "loss_last": 0.004029739531688392, "losses": [0.0421, 0.0124, 0.0013, 1.3207, 0.0188, 0.0757, 0.0042, 0.0151, 0.01, 0.0032, 0.01, 0.2705, 0.0269, 0.0141, 0.0021, 0.0074, 0.0282, 0.0013, 0.0011, 0.0232, 0.0047, 0.006, 0.0029, 0.0026, 0.0187, 0.007, 0.2108, 0.003, 0.0037, 0.0041, 0.0042, 0.0059, 0.0628, 0.0097, 0.0116, 0.0101, 0.0052, 0.0635, 0.0028, 0.0098, 0.0041, 0.004, 0.009, 0.0016, 0.0083, 0.014, 0.0156, 0.0017, 0.0029, 0.0209, 0.0056, 0.0064, 0.0175, 0.0056, 0.0014, 0.008, 0.0014, 0.0031, 0.0035, 0.0041], "before": {"shift_agree": 0.8125, "groove_agree": 0.9375}, "after": {"shift_agree": 0.90625, "groove_agree": 0.96875}, "note": "agreement on the newest buffer cases (training cases: an in-sample check, not a test)"}, {"night": 6, "dreams": 159, "gaps": {"shift snap": 0.6666666666666666, "shift n": 9, "shift soft": 0.7777777777777778, "shift verbal": 0.7777777777777778, "groove snap": 0.5681818181818182, "groove n": 44, "groove soft": 0.5681818181818182, "groove verbal": 0.5681818181818182}, "changed": {"same|opposite|torn": ["snap", "soft"]}, "new_cases": 53, "buffer": 333, "shift_cases": 74, "trained": true, "loss_first": 0.7780874287593178, "loss_last": 0.20187851171940566, "losses": [1.6701, 0.0007, 1.215, 0.9952, 0.0094, 0.006, 0.0094, 0.0057, 0.0257, 0.0546, 0.0047, 0.0214, 0.2251, 0.0039, 0.0127, 0.0087, 0.1031, 0.0015, 0.0182, 0.0028, 0.0053, 0.004, 0.5659, 0.0041, 0.3025, 0.2103, 0.0117, 0.0258, 0.0121, 0.0069, 0.0537, 0.0089, 0.0043, 0.0021, 1.0591, 0.0056, 0.1906, 0.0061, 0.0183, 0.02, 0.0347, 0.0232, 0.0194, 0.0276, 0.0136, 0.0108, 0.0258, 0.0072, 0.0116, 0.0084, 0.0149, 0.0114, 0.0057, 0.6323, 0.0016, 0.013, 0.083, 0.0927, 0.8147, 0.006], "before": {"shift_agree": 0.78125, "groove_agree": 1.0}, "after": {"shift_agree": 0.84375, "groove_agree": 0.9375}, "note": "agreement on the newest buffer cases (training cases: an in-sample check, not a test)"}, {"night": 7, "dreams": 165, "gaps": {"shift snap": 0.8571428571428571, "shift n": 14, "shift soft": 0.7857142857142857, "shift verbal": 0.9285714285714286, "groove snap": 0.36585365853658536, "groove n": 41, "groove soft": 0.36585365853658536, "groove verbal": 0.36585365853658536}, "changed": {"change|kind|torn": [null, "snap"]}, "new_cases": 55, "buffer": 388, "shift_cases": 88, "trained": true, "loss_first": 0.030322037264704706, "loss_last": 0.036157437646761534, "losses": [0.0376, 0.0086, 0.0149, 0.0463, 0.0441, 0.3869, 0.2322, 0.0198, 0.0182, 0.0187, 0.0049, 0.0747, 0.0169, 0.1108, 0.301, 0.0925, 0.0047, 0.0097, 0.0344, 0.0198, 0.0282, 0.0634, 0.0143, 0.0333, 0.0535, 0.0144, 0.0174, 0.0134, 0.2843, 0.01, 0.0497, 0.0545, 0.0173, 0.011, 0.0133, 0.0034, 0.0074, 0.0047, 0.0029, 0.085, 0.0012, 0.0161, 0.0193, 0.1016, 0.0014, 0.0096, 0.0135, 0.0647, 0.0008, 0.174, 0.0482, 0.0087, 0.0165, 0.0117, 0.0091, 0.0099, 0.1567, 0.0017, 0.0097, 0.0028], "before": {"shift_agree": 0.84375, "groove_agree": 0.90625}, "after": {"shift_agree": 0.96875, "groove_agree": 0.875}, "note": "agreement on the newest buffer cases (training cases: an in-sample check, not a test)"}, {"night": 8, "dreams": 186, "gaps": {"shift snap": 0.7777777777777778, "shift n": 9, "shift soft": 0.5555555555555556, "shift verbal": 0.7777777777777778, "groove snap": 0.5660377358490566, "groove n": 53, "groove soft": 0.5849056603773585, "groove verbal": 0.5471698113207547}, "changed": {}, "new_cases": 62, "buffer": 450, "shift_cases": 97, "trained": true, "loss_first": 0.007719403505325318, "loss_last": 0.009248642809689045, "losses": [0.0069, 0.0055, 0.0112, 0.0114, 0.0035, 0.0033, 0.0027, 0.0223, 0.0183, 0.1187, 0.0144, 0.0023, 0.0183, 0.005, 0.0054, 0.0137, 0.0049, 0.0116, 0.0033, 0.0098, 0.041, 0.0031, 0.0077, 0.0028, 0.0076, 0.0105, 0.0117, 0.0112, 0.011, 0.0061, 0.0057, 0.0093, 0.0106, 0.2449, 0.0158, 0.0029, 0.0032, 0.0116, 0.0151, 0.0093, 0.0045, 0.0619, 0.0045, 0.0066, 0.0094, 0.0213, 0.0026, 0.0339, 0.0141, 0.0041, 0.0057, 0.0088, 0.026, 0.0016, 0.0266, 0.0221, 0.0104, 0.0019, 0.002, 0.0099], "before": {"shift_agree": 0.9375, "groove_agree": 0.96875}, "after": {"shift_agree": 0.9375, "groove_agree": 1.0}, "note": "agreement on the newest buffer cases (training cases: an in-sample check, not a test)"}], "buffer": 450, "adapter_trained": true}, "twin": {"day": 8, "energy": 8.7, "table": {"same|opposite|sure": "snap", "same|opposite|torn": "soft", "same|next|sure": "snap", "change|next|sure": "snap", "same|next|torn": "soft", "same|next|lost": "soft", "change|kind|sure": "verbal", "change|season|sure": "snap", "change|rank|sure": "snap", "change|kind|torn": "snap"}, "history": [{"day": 1, "stones": 32, "right": 0.5625, "passes": 3.0, "score": 0.2625, "habits": 0, "from_habit": 0.0, "ghosts": {"always snap": {"right": 0.53125, "passes": 2.8125, "score": 0.25}, "always verbal": {"right": 0.5625, "passes": 4.65625, "score": 0.09687499999999996}, "adaptive (p1)": {"right": 0.5625, "passes": 3.0, "score": 0.2625}, "aware (op change)": {"right": 0.625, "passes": 3.25, "score": 0.3}, "always snap, consolidated": {"right": 0.53125, "passes": 2.8125, "score": 0.25}}}, {"day": 2, "stones": 32, "right": 0.84375, "passes": 3.5, "score": 0.49375, "habits": 7, "from_habit": 0.9464285714285714, "ghosts": {"always snap": {"right": 0.75, "passes": 2.75, "score": 0.475}, "always verbal": {"right": 0.78125, "passes": 4.53125, "score": 0.328125}, "adaptive (p1)": {"right": 0.75, "passes": 2.875, "score": 0.4625}, "aware (op change)": {"right": 0.78125, "passes": 3.125, "score": 0.46874999999999994}, "always snap, consolidated": {"right": 0.78125, "passes": 2.75, "score": 0.50625}}}, {"day": 3, "stones": 32, "right": 0.6875, "passes": 3.09375, "score": 0.37812499999999993, "habits": 7, "from_habit": 0.9649122807017544, "ghosts": {"always snap": {"right": 0.71875, "passes": 2.78125, "score": 0.440625}, "always verbal": {"right": 0.6875, "passes": 4.5625, "score": 0.23124999999999996}, "adaptive (p1)": {"right": 0.6875, "passes": 2.90625, "score": 0.396875}, "aware (op change)": {"right": 0.65625, "passes": 3.15625, "score": 0.34062499999999996}, "always snap, consolidated": {"right": 0.71875, "passes": 2.78125, "score": 0.440625}}}, {"day": 4, "stones": 32, "right": 0.6875, "passes": 2.8125, "score": 0.40625, "habits": 7, "from_habit": 0.9259259259259259, "ghosts": {"always snap": {"right": 0.6875, "passes": 2.6875, "score": 0.41875}, "always verbal": {"right": 0.53125, "passes": 4.375, "score": 0.09374999999999996}, "adaptive (p1)": {"right": 0.71875, "passes": 2.875, "score": 0.43125}, "aware (op change)": {"right": 0.71875, "passes": 3.125, "score": 0.40625}, "always snap, consolidated": {"right": 0.65625, "passes": 2.6875, "score": 0.3875}}}, {"day": 5, "stones": 32, "right": 0.6875, "passes": 2.71875, "score": 0.41562499999999997, "habits": 8, "from_habit": 0.9272727272727272, "ghosts": {"always snap": {"right": 0.6875, "passes": 2.71875, "score": 0.41562499999999997}, "always verbal": {"right": 0.75, "passes": 4.46875, "score": 0.303125}, "adaptive (p1)": {"right": 0.6875, "passes": 2.78125, "score": 0.409375}, "aware (op change)": {"right": 0.71875, "passes": 3.21875, "score": 0.396875}, "always snap, consolidated": {"right": 0.71875, "passes": 2.71875, "score": 0.44687499999999997}}}, {"day": 6, "stones": 32, "right": 0.625, "passes": 2.65625, "score": 0.359375, "habits": 9, "from_habit": 0.9811320754716981, "ghosts": {"always snap": {"right": 0.65625, "passes": 2.65625, "score": 0.390625}, "always verbal": {"right": 0.65625, "passes": 4.375, "score": 0.21874999999999994}, "adaptive (p1)": {"right": 0.65625, "passes": 2.71875, "score": 0.38437499999999997}, "aware (op change)": {"right": 0.65625, "passes": 3.0, "score": 0.35624999999999996}, "always snap, consolidated": {"right": 0.65625, "passes": 2.65625, "score": 0.390625}}}, {"day": 7, "stones": 32, "right": 0.5625, "passes": 2.71875, "score": 0.290625, "habits": 9, "from_habit": 0.9636363636363636, "ghosts": {"always snap": {"right": 0.5625, "passes": 2.71875, "score": 0.290625}, "always verbal": {"right": 0.65625, "passes": 4.5625, "score": 0.19999999999999996}, "adaptive (p1)": {"right": 0.59375, "passes": 2.8125, "score": 0.3125}, "aware (op change)": {"right": 0.65625, "passes": 3.21875, "score": 0.334375}, "always snap, consolidated": {"right": 0.59375, "passes": 2.71875, "score": 0.321875}}}, {"day": 8, "stones": 32, "right": 0.59375, "passes": 3.21875, "score": 0.271875, "habits": 10, "from_habit": 1.0, "ghosts": {"always snap": {"right": 0.5625, "passes": 2.9375, "score": 0.26874999999999993}, "always verbal": {"right": 0.5625, "passes": 4.9375, "score": 0.06874999999999996}, "adaptive (p1)": {"right": 0.5625, "passes": 3.125, "score": 0.25}, "aware (op change)": {"right": 0.625, "passes": 3.28125, "score": 0.296875}, "always snap, consolidated": {"right": 0.59375, "passes": 2.9375, "score": 0.3}}}], "cost": 0.1, "seed": 0, "min_n": 3, "values": {"same|opposite|sure": {"verbal": [36.3, 111], "snap": [45.5, 111], "soft": [45.5, 111]}, "same|opposite|torn": {"verbal": [-0.5, 14], "snap": [1.9, 14], "soft": [2.9, 14]}, "same|next|sure": {"verbal": [26.7, 111], "snap": [39.8, 111], "soft": [39.8, 111]}, "change|next|sure": {"verbal": [-0.0, 20], "snap": [2.0, 20], "soft": [2.0, 20]}, "same|next|torn": {"verbal": [-10.1, 84], "snap": [0.2, 84], "soft": [0.3, 84]}, "same|next|lost": {"verbal": [-10.2, 33], "snap": [-8.1, 33], "soft": [-6.1, 33]}, "change|kind|sure": {"verbal": [37.3, 56], "snap": [35.8, 56], "soft": [35.8, 56]}, "change|rank|torn": {"verbal": [0.0, 2], "snap": [0.2, 2], "soft": [0.2, 2]}, "change|rank|sure": {"verbal": [2.4, 4], "snap": [2.8, 4], "soft": [2.8, 4]}, "change|season|sure": {"verbal": [2.0, 5], "snap": [2.5, 5], "soft": [2.5, 5]}, "change|past|sure": {"verbal": [1.1, 2], "snap": [1.3, 2], "soft": [1.3, 2]}, "change|season|lost": {"verbal": [-0.6, 1], "snap": [-0.5, 1], "soft": [-0.5, 1]}, "change|young|torn": {"verbal": [0.7, 1], "snap": [0.8, 1], "soft": [0.8, 1]}, "change|kind|torn": {"verbal": [2.1, 3], "snap": [2.4, 3], "soft": [2.4, 3]}, "change|young|sure": {"verbal": [0.4, 2], "snap": [1.6, 2], "soft": [1.6, 2]}, "change|next|torn": {"verbal": [0.6, 1], "snap": [0.7, 1], "soft": [0.7, 1]}}}, "minutes": 12.9}; document.getElementById("rep").innerHTML = renderBrain(R);</script></body></html>

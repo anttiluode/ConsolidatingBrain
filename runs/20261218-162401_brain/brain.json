@@ -1,0 +1,1916 @@
+{
+ "settings": {
+  "model": "Qwen/Qwen3-1.7B",
+  "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "days": 8,
+  "per_day": 32,
+  "cost": 0.1,
+  "rank": 32,
+  "steps": 60,
+  "batch": 8,
+  "lr": 0.001,
+  "seed": 0,
+  "tiny": false,
+  "out": "d:\\anttiluode\\ConsolidatingBrain\\runs"
+ },
+ "n_blocks": 28,
+ "brain": {
+  "day": 8,
+  "energy": 10.6,
+  "table": {
+   "same|opposite|sure": "snap",
+   "same|opposite|torn": "soft",
+   "same|next|sure": "snap",
+   "change|next|sure": "snap",
+   "same|next|torn": "soft",
+   "same|next|lost": "soft",
+   "change|kind|sure": "snap",
+   "change|season|sure": "snap",
+   "change|rank|sure": "snap",
+   "change|kind|torn": "snap"
+  },
+  "history": [
+   {
+    "day": 1,
+    "stones": 32,
+    "right": 0.5625,
+    "passes": 3.0,
+    "score": 0.2625,
+    "habits": 0,
+    "from_habit": 0.0,
+    "ghosts": {
+     "always snap": {
+      "right": 0.53125,
+      "passes": 2.8125,
+      "score": 0.25
+     },
+     "always verbal": {
+      "right": 0.5625,
+      "passes": 4.65625,
+      "score": 0.09687499999999996
+     },
+     "adaptive (p1)": {
+      "right": 0.5625,
+      "passes": 3.0,
+      "score": 0.2625
+     },
+     "aware (op change)": {
+      "right": 0.625,
+      "passes": 3.25,
+      "score": 0.3
+     },
+     "always snap, consolidated": {
+      "right": 0.53125,
+      "passes": 2.8125,
+      "score": 0.25
+     }
+    },
+    "twin": {
+     "score": 0.2625,
+     "right": 0.5625,
+     "passes": 3.0
+    }
+   },
+   {
+    "day": 2,
+    "stones": 32,
+    "right": 0.84375,
+    "passes": 3.5,
+    "score": 0.49375,
+    "habits": 7,
+    "from_habit": 0.9464285714285714,
+    "ghosts": {
+     "always snap": {
+      "right": 0.75,
+      "passes": 2.75,
+      "score": 0.475
+     },
+     "always verbal": {
+      "right": 0.78125,
+      "passes": 4.53125,
+      "score": 0.328125
+     },
+     "adaptive (p1)": {
+      "right": 0.75,
+      "passes": 2.875,
+      "score": 0.4625
+     },
+     "aware (op change)": {
+      "right": 0.78125,
+      "passes": 3.125,
+      "score": 0.46874999999999994
+     },
+     "always snap, consolidated": {
+      "right": 0.78125,
+      "passes": 2.75,
+      "score": 0.50625
+     }
+    },
+    "twin": {
+     "score": 0.49375,
+     "right": 0.84375,
+     "passes": 3.5
+    }
+   },
+   {
+    "day": 3,
+    "stones": 32,
+    "right": 0.71875,
+    "passes": 2.84375,
+    "score": 0.43437499999999996,
+    "habits": 7,
+    "from_habit": 0.9649122807017544,
+    "ghosts": {
+     "always snap": {
+      "right": 0.71875,
+      "passes": 2.78125,
+      "score": 0.440625
+     },
+     "always verbal": {
+      "right": 0.6875,
+      "passes": 4.5625,
+      "score": 0.23124999999999996
+     },
+     "adaptive (p1)": {
+      "right": 0.6875,
+      "passes": 2.90625,
+      "score": 0.396875
+     },
+     "aware (op change)": {
+      "right": 0.65625,
+      "passes": 3.15625,
+      "score": 0.34062499999999996
+     },
+     "always snap, consolidated": {
+      "right": 0.71875,
+      "passes": 2.78125,
+      "score": 0.440625
+     }
+    },
+    "twin": {
+     "score": 0.37812499999999993,
+     "right": 0.6875,
+     "passes": 3.09375
+    }
+   },
+   {
+    "day": 4,
+    "stones": 32,
+    "right": 0.71875,
+    "passes": 2.8125,
+    "score": 0.4375,
+    "habits": 7,
+    "from_habit": 0.9259259259259259,
+    "ghosts": {
+     "always snap": {
+      "right": 0.6875,
+      "passes": 2.6875,
+      "score": 0.41875
+     },
+     "always verbal": {
+      "right": 0.53125,
+      "passes": 4.375,
+      "score": 0.09374999999999996
+     },
+     "adaptive (p1)": {
+      "right": 0.71875,
+      "passes": 2.875,
+      "score": 0.43125
+     },
+     "aware (op change)": {
+      "right": 0.71875,
+      "passes": 3.125,
+      "score": 0.40625
+     },
+     "always snap, consolidated": {
+      "right": 0.65625,
+      "passes": 2.6875,
+      "score": 0.3875
+     }
+    },
+    "twin": {
+     "score": 0.40625,
+     "right": 0.6875,
+     "passes": 2.8125
+    }
+   },
+   {
+    "day": 5,
+    "stones": 32,
+    "right": 0.71875,
+    "passes": 2.71875,
+    "score": 0.44687499999999997,
+    "habits": 8,
+    "from_habit": 0.9454545454545454,
+    "ghosts": {
+     "always snap": {
+      "right": 0.6875,
+      "passes": 2.71875,
+      "score": 0.41562499999999997
+     },
+     "always verbal": {
+      "right": 0.75,
+      "passes": 4.46875,
+      "score": 0.303125
+     },
+     "adaptive (p1)": {
+      "right": 0.6875,
+      "passes": 2.78125,
+      "score": 0.409375
+     },
+     "aware (op change)": {
+      "right": 0.71875,
+      "passes": 3.21875,
+      "score": 0.396875
+     },
+     "always snap, consolidated": {
+      "right": 0.71875,
+      "passes": 2.71875,
+      "score": 0.44687499999999997
+     }
+    },
+    "twin": {
+     "score": 0.41562499999999997,
+     "right": 0.6875,
+     "passes": 2.71875
+    }
+   },
+   {
+    "day": 6,
+    "stones": 32,
+    "right": 0.625,
+    "passes": 2.65625,
+    "score": 0.359375,
+    "habits": 9,
+    "from_habit": 0.9811320754716981,
+    "ghosts": {
+     "always snap": {
+      "right": 0.65625,
+      "passes": 2.65625,
+      "score": 0.390625
+     },
+     "always verbal": {
+      "right": 0.65625,
+      "passes": 4.375,
+      "score": 0.21874999999999994
+     },
+     "adaptive (p1)": {
+      "right": 0.65625,
+      "passes": 2.71875,
+      "score": 0.38437499999999997
+     },
+     "aware (op change)": {
+      "right": 0.65625,
+      "passes": 3.0,
+      "score": 0.35624999999999996
+     },
+     "always snap, consolidated": {
+      "right": 0.65625,
+      "passes": 2.65625,
+      "score": 0.390625
+     }
+    },
+    "twin": {
+     "score": 0.359375,
+     "right": 0.625,
+     "passes": 2.65625
+    }
+   },
+   {
+    "day": 7,
+    "stones": 32,
+    "right": 0.625,
+    "passes": 2.71875,
+    "score": 0.353125,
+    "habits": 9,
+    "from_habit": 0.9636363636363636,
+    "ghosts": {
+     "always snap": {
+      "right": 0.5625,
+      "passes": 2.71875,
+      "score": 0.290625
+     },
+     "always verbal": {
+      "right": 0.65625,
+      "passes": 4.5625,
+      "score": 0.19999999999999996
+     },
+     "adaptive (p1)": {
+      "right": 0.59375,
+      "passes": 2.8125,
+      "score": 0.3125
+     },
+     "aware (op change)": {
+      "right": 0.65625,
+      "passes": 3.21875,
+      "score": 0.334375
+     },
+     "always snap, consolidated": {
+      "right": 0.59375,
+      "passes": 2.71875,
+      "score": 0.321875
+     }
+    },
+    "twin": {
+     "score": 0.290625,
+     "right": 0.5625,
+     "passes": 2.71875
+    }
+   },
+   {
+    "day": 8,
+    "stones": 32,
+    "right": 0.625,
+    "passes": 2.9375,
+    "score": 0.33125,
+    "habits": 10,
+    "from_habit": 1.0,
+    "ghosts": {
+     "always snap": {
+      "right": 0.5625,
+      "passes": 2.9375,
+      "score": 0.26874999999999993
+     },
+     "always verbal": {
+      "right": 0.5625,
+      "passes": 4.9375,
+      "score": 0.06874999999999996
+     },
+     "adaptive (p1)": {
+      "right": 0.5625,
+      "passes": 3.125,
+      "score": 0.25
+     },
+     "aware (op change)": {
+      "right": 0.625,
+      "passes": 3.28125,
+      "score": 0.296875
+     },
+     "always snap, consolidated": {
+      "right": 0.59375,
+      "passes": 2.9375,
+      "score": 0.3
+     }
+    },
+    "twin": {
+     "score": 0.271875,
+     "right": 0.59375,
+     "passes": 3.21875
+    }
+   }
+  ],
+  "cost": 0.1,
+  "seed": 0,
+  "min_n": 3,
+  "values": {
+   "same|opposite|sure": {
+    "verbal": [
+     36.3,
+     111
+    ],
+    "snap": [
+     45.5,
+     111
+    ],
+    "soft": [
+     45.5,
+     111
+    ]
+   },
+   "same|opposite|torn": {
+    "verbal": [
+     -0.5,
+     14
+    ],
+    "snap": [
+     1.9,
+     14
+    ],
+    "soft": [
+     2.9,
+     14
+    ]
+   },
+   "same|next|sure": {
+    "verbal": [
+     30.5,
+     114
+    ],
+    "snap": [
+     45.9,
+     114
+    ],
+    "soft": [
+     45.9,
+     114
+    ]
+   },
+   "change|next|sure": {
+    "verbal": [
+     1.6,
+     21
+    ],
+    "snap": [
+     5.7,
+     21
+    ],
+    "soft": [
+     4.7,
+     21
+    ]
+   },
+   "same|next|torn": {
+    "verbal": [
+     -10.4,
+     80
+    ],
+    "snap": [
+     -0.5,
+     80
+    ],
+    "soft": [
+     0.6,
+     80
+    ]
+   },
+   "same|next|lost": {
+    "verbal": [
+     -10.7,
+     34
+    ],
+    "snap": [
+     -8.5,
+     34
+    ],
+    "soft": [
+     -5.5,
+     34
+    ]
+   },
+   "change|kind|sure": {
+    "verbal": [
+     37.3,
+     56
+    ],
+    "snap": [
+     38.8,
+     56
+    ],
+    "soft": [
+     35.8,
+     56
+    ]
+   },
+   "change|rank|torn": {
+    "verbal": [
+     0.0,
+     2
+    ],
+    "snap": [
+     0.2,
+     2
+    ],
+    "soft": [
+     0.2,
+     2
+    ]
+   },
+   "change|rank|sure": {
+    "verbal": [
+     2.4,
+     4
+    ],
+    "snap": [
+     2.8,
+     4
+    ],
+    "soft": [
+     2.8,
+     4
+    ]
+   },
+   "change|season|sure": {
+    "verbal": [
+     2.0,
+     5
+    ],
+    "snap": [
+     3.5,
+     5
+    ],
+    "soft": [
+     3.5,
+     5
+    ]
+   },
+   "change|past|sure": {
+    "verbal": [
+     1.1,
+     2
+    ],
+    "snap": [
+     1.3,
+     2
+    ],
+    "soft": [
+     1.3,
+     2
+    ]
+   },
+   "change|season|lost": {
+    "verbal": [
+     -0.6,
+     1
+    ],
+    "snap": [
+     -0.5,
+     1
+    ],
+    "soft": [
+     -0.5,
+     1
+    ]
+   },
+   "change|young|torn": {
+    "verbal": [
+     0.7,
+     1
+    ],
+    "snap": [
+     0.8,
+     1
+    ],
+    "soft": [
+     0.8,
+     1
+    ]
+   },
+   "change|kind|torn": {
+    "verbal": [
+     2.1,
+     3
+    ],
+    "snap": [
+     2.4,
+     3
+    ],
+    "soft": [
+     2.4,
+     3
+    ]
+   },
+   "change|young|sure": {
+    "verbal": [
+     0.4,
+     2
+    ],
+    "snap": [
+     1.6,
+     2
+    ],
+    "soft": [
+     1.6,
+     2
+    ]
+   }
+  },
+  "nights": [
+   {
+    "night": 1,
+    "dreams": 174,
+    "gaps": {
+     "shift snap": 0.7692307692307693,
+     "shift n": 13,
+     "shift soft": 0.7692307692307693,
+     "shift verbal": 0.9230769230769231,
+     "groove snap": 0.4888888888888889,
+     "groove n": 45,
+     "groove soft": 0.5333333333333333,
+     "groove verbal": 0.4888888888888889
+    },
+    "changed": {
+     "same|opposite|sure": [
+      null,
+      "verbal"
+     ],
+     "same|opposite|torn": [
+      null,
+      "snap"
+     ],
+     "same|next|sure": [
+      null,
+      "snap"
+     ],
+     "change|next|sure": [
+      null,
+      "verbal"
+     ],
+     "same|next|torn": [
+      null,
+      "soft"
+     ],
+     "same|next|lost": [
+      null,
+      "soft"
+     ],
+     "change|kind|sure": [
+      null,
+      "verbal"
+     ]
+    },
+    "new_cases": 58,
+    "buffer": 58,
+    "shift_cases": 13,
+    "trained": true,
+    "loss_first": 0.6469230663962662,
+    "loss_last": 0.003887397877406329,
+    "losses": [
+     1.4771,
+     0.0011,
+     1.5357,
+     0.1324,
+     0.0883,
+     0.0165,
+     0.0117,
+     0.0192,
+     0.5849,
+     0.0031,
+     0.0657,
+     0.0405,
+     0.2311,
+     0.0285,
+     0.0104,
+     0.0099,
+     0.0147,
+     0.0051,
+     0.01,
+     0.008,
+     0.0286,
+     0.0159,
+     0.0417,
+     0.0071,
+     0.017,
+     0.0049,
+     0.0058,
+     0.005,
+     0.0125,
+     0.0186,
+     0.0019,
+     0.0049,
+     0.007,
+     0.0003,
+     0.0016,
+     0.0122,
+     0.0047,
+     0.0128,
+     0.0236,
+     0.0012,
+     0.0731,
+     0.0018,
+     0.0006,
+     0.002,
+     0.0029,
+     0.0004,
+     0.013,
+     0.0002,
+     0.0012,
+     0.0006,
+     0.0007,
+     0.0041,
+     0.0002,
+     0.001,
+     0.0057,
+     0.0084,
+     0.0004,
+     0.003,
+     0.0037,
+     0.004
+    ],
+    "before": {
+     "shift_agree": 0.9230769230769231,
+     "groove_agree": 1.0
+    },
+    "after": {
+     "shift_agree": 0.9230769230769231,
+     "groove_agree": 0.96875
+    },
+    "note": "agreement on the newest buffer cases (training cases: an in-sample check, not a test)"
+   },
+   {
+    "night": 2,
+    "dreams": 168,
+    "gaps": {
+     "shift snap": 1.0,
+     "shift n": 11,
+     "shift soft": 0.9090909090909091,
+     "shift verbal": 1.0,
+     "groove snap": 0.7111111111111111,
+     "groove n": 45,
+     "groove soft": 0.7333333333333333,
+     "groove verbal": 0.7111111111111111
+    },
+    "changed": {
+     "same|opposite|sure": [
+      "verbal",
+      "snap"
+     ],
+     "change|kind|sure": [
+      "verbal",
+      "snap"
+     ]
+    },
+    "new_cases": 56,
+    "buffer": 114,
+    "shift_cases": 24,
+    "trained": true,
+    "loss_first": 0.005660158768296242,
+    "loss_last": 0.0032601509708911182,
+    "losses": [
+     0.0034,
+     0.0096,
+     0.0085,
+     0.0043,
+     0.0025,
+     0.0033,
+     0.0037,
+     0.0013,
+     0.0085,
+     0.0005,
+     0.0008,
+     0.0063,
+     0.0123,
+     0.0059,
+     0.0019,
+     0.0129,
+     0.0065,
+     0.0056,
+     0.0033,
+     0.002,
+     0.0088,
+     0.0105,
+     0.0036,
+     0.0036,
+     0.004,
+     0.0013,
+     0.0035,
+     0.0021,
+     0.0024,
+     0.0058,
+     0.0017,
+     0.0039,
+     0.0021,
+     0.0035,
+     0.0023,
+     0.0018,
+     0.0058,
+     0.002,
+     0.0052,
+     0.0009,
+     0.0038,
+     0.0029,
+     0.0035,
+     0.0017,
+     0.0015,
+     0.0019,
+     0.0025,
+     0.0004,
+     0.0014,
+     0.0054,
+     0.0007,
+     0.0024,
+     0.0046,
+     0.0014,
+     0.007,
+     0.0053,
+     0.0038,
+     0.0026,
+     0.0023,
+     0.0023
+    ],
+    "before": {
+     "shift_agree": 0.9583333333333334,
+     "groove_agree": 0.96875
+    },
+    "after": {
+     "shift_agree": 1.0,
+     "groove_agree": 1.0
+    },
+    "note": "agreement on the newest buffer cases (training cases: an in-sample check, not a test)"
+   },
+   {
+    "night": 3,
+    "dreams": 171,
+    "gaps": {
+     "shift snap": 0.8333333333333334,
+     "shift n": 12,
+     "shift soft": 0.8333333333333334,
+     "shift verbal": 0.75,
+     "groove snap": 0.7111111111111111,
+     "groove n": 45,
+     "groove soft": 0.6888888888888889,
+     "groove verbal": 0.7111111111111111
+    },
+    "changed": {},
+    "new_cases": 57,
+    "buffer": 171,
+    "shift_cases": 36,
+    "trained": true,
+    "loss_first": 0.0048209034255705776,
+    "loss_last": 0.0030713851621840147,
+    "losses": [
+     0.0141,
+     0.0024,
+     0.0028,
+     0.001,
+     0.0039,
+     0.0114,
+     0.0012,
+     0.0037,
+     0.0109,
+     0.021,
+     0.0048,
+     0.0037,
+     0.0239,
+     0.0014,
+     0.0108,
+     0.0005,
+     0.0277,
+     0.0013,
+     0.001,
+     0.0018,
+     0.0006,
+     0.0015,
+     0.0265,
+     0.0102,
+     0.0171,
+     0.0012,
+     0.0003,
+     0.0055,
+     0.0019,
+     0.0051,
+     0.0015,
+     0.0026,
+     0.0031,
+     0.0141,
+     0.0029,
+     0.0365,
+     0.0127,
+     0.0028,
+     0.0104,
+     0.0012,
+     0.0028,
+     0.0098,
+     0.0016,
+     0.6799,
+     0.0042,
+     0.6286,
+     0.016,
+     0.0055,
+     0.0123,
+     0.0041,
+     1.2354,
+     0.0093,
+     0.0033,
+     0.0024,
+     0.0034,
+     0.003,
+     0.0022,
+     0.0014,
+     0.0084,
+     0.0004
+    ],
+    "before": {
+     "shift_agree": 0.96875,
+     "groove_agree": 1.0
+    },
+    "after": {
+     "shift_agree": 0.96875,
+     "groove_agree": 1.0
+    },
+    "note": "agreement on the newest buffer cases (training cases: an in-sample check, not a test)"
+   },
+   {
+    "night": 4,
+    "dreams": 162,
+    "gaps": {
+     "shift snap": 0.8571428571428571,
+     "shift n": 14,
+     "shift soft": 0.8571428571428571,
+     "shift verbal": 0.7857142857142857,
+     "groove snap": 0.6,
+     "groove n": 40,
+     "groove soft": 0.65,
+     "groove verbal": 0.5
+    },
+    "changed": {
+     "change|next|sure": [
+      "verbal",
+      "snap"
+     ],
+     "change|season|sure": [
+      null,
+      "snap"
+     ]
+    },
+    "new_cases": 54,
+    "buffer": 225,
+    "shift_cases": 50,
+    "trained": true,
+    "loss_first": 0.06457645697519183,
+    "loss_last": 0.010272566601634026,
+    "losses": [
+     0.0024,
+     0.3125,
+     0.0035,
+     0.0017,
+     0.0028,
+     0.0021,
+     0.0302,
+     0.0231,
+     0.0251,
+     0.363,
+     0.003,
+     0.0027,
+     0.1234,
+     0.0098,
+     0.0085,
+     0.0057,
+     0.0205,
+     0.0103,
+     0.0007,
+     0.0336,
+     0.0011,
+     0.0064,
+     0.0051,
+     0.0006,
+     0.0032,
+     0.0029,
+     0.0039,
+     0.003,
+     0.001,
+     0.0023,
+     0.0046,
+     0.0127,
+     0.0078,
+     0.0009,
+     0.3571,
+     0.0061,
+     0.0064,
+     0.0484,
+     0.0047,
+     0.0115,
+     0.0064,
+     0.007,
+     0.013,
+     0.0047,
+     0.0169,
+     0.0111,
+     0.0109,
+     0.0193,
+     0.0267,
+     0.0053,
+     0.0051,
+     0.0322,
+     0.0144,
+     0.925,
+     0.0099,
+     0.022,
+     0.012,
+     0.0071,
+     0.0062,
+     0.0041
+    ],
+    "before": {
+     "shift_agree": 0.90625,
+     "groove_agree": 0.9375
+    },
+    "after": {
+     "shift_agree": 0.9375,
+     "groove_agree": 0.96875
+    },
+    "note": "agreement on the newest buffer cases (training cases: an in-sample check, not a test)"
+   },
+   {
+    "night": 5,
+    "dreams": 165,
+    "gaps": {
+     "shift snap": 0.8666666666666667,
+     "shift n": 15,
+     "shift soft": 0.8,
+     "shift verbal": 0.8,
+     "groove snap": 0.65,
+     "groove n": 40,
+     "groove soft": 0.65,
+     "groove verbal": 0.675
+    },
+    "changed": {
+     "change|rank|sure": [
+      null,
+      "snap"
+     ]
+    },
+    "new_cases": 55,
+    "buffer": 280,
+    "shift_cases": 65,
+    "trained": true,
+    "loss_first": 0.27907776297070086,
+    "loss_last": 0.004029739531688392,
+    "losses": [
+     0.0421,
+     0.0124,
+     0.0013,
+     1.3207,
+     0.0188,
+     0.0757,
+     0.0042,
+     0.0151,
+     0.01,
+     0.0032,
+     0.01,
+     0.2705,
+     0.0269,
+     0.0141,
+     0.0021,
+     0.0074,
+     0.0282,
+     0.0013,
+     0.0011,
+     0.0232,
+     0.0047,
+     0.006,
+     0.0029,
+     0.0026,
+     0.0187,
+     0.007,
+     0.2108,
+     0.003,
+     0.0037,
+     0.0041,
+     0.0042,
+     0.0059,
+     0.0628,
+     0.0097,
+     0.0116,
+     0.0101,
+     0.0052,
+     0.0635,
+     0.0028,
+     0.0098,
+     0.0041,
+     0.004,
+     0.009,
+     0.0016,
+     0.0083,
+     0.014,
+     0.0156,
+     0.0017,
+     0.0029,
+     0.0209,
+     0.0056,
+     0.0064,
+     0.0175,
+     0.0056,
+     0.0014,
+     0.008,
+     0.0014,
+     0.0031,
+     0.0035,
+     0.0041
+    ],
+    "before": {
+     "shift_agree": 0.8125,
+     "groove_agree": 0.9375
+    },
+    "after": {
+     "shift_agree": 0.90625,
+     "groove_agree": 0.96875
+    },
+    "note": "agreement on the newest buffer cases (training cases: an in-sample check, not a test)"
+   },
+   {
+    "night": 6,
+    "dreams": 159,
+    "gaps": {
+     "shift snap": 0.6666666666666666,
+     "shift n": 9,
+     "shift soft": 0.7777777777777778,
+     "shift verbal": 0.7777777777777778,
+     "groove snap": 0.5681818181818182,
+     "groove n": 44,
+     "groove soft": 0.5681818181818182,
+     "groove verbal": 0.5681818181818182
+    },
+    "changed": {
+     "same|opposite|torn": [
+      "snap",
+      "soft"
+     ]
+    },
+    "new_cases": 53,
+    "buffer": 333,
+    "shift_cases": 74,
+    "trained": true,
+    "loss_first": 0.7780874287593178,
+    "loss_last": 0.20187851171940566,
+    "losses": [
+     1.6701,
+     0.0007,
+     1.215,
+     0.9952,
+     0.0094,
+     0.006,
+     0.0094,
+     0.0057,
+     0.0257,
+     0.0546,
+     0.0047,
+     0.0214,
+     0.2251,
+     0.0039,
+     0.0127,
+     0.0087,
+     0.1031,
+     0.0015,
+     0.0182,
+     0.0028,
+     0.0053,
+     0.004,
+     0.5659,
+     0.0041,
+     0.3025,
+     0.2103,
+     0.0117,
+     0.0258,
+     0.0121,
+     0.0069,
+     0.0537,
+     0.0089,
+     0.0043,
+     0.0021,
+     1.0591,
+     0.0056,
+     0.1906,
+     0.0061,
+     0.0183,
+     0.02,
+     0.0347,
+     0.0232,
+     0.0194,
+     0.0276,
+     0.0136,
+     0.0108,
+     0.0258,
+     0.0072,
+     0.0116,
+     0.0084,
+     0.0149,
+     0.0114,
+     0.0057,
+     0.6323,
+     0.0016,
+     0.013,
+     0.083,
+     0.0927,
+     0.8147,
+     0.006
+    ],
+    "before": {
+     "shift_agree": 0.78125,
+     "groove_agree": 1.0
+    },
+    "after": {
+     "shift_agree": 0.84375,
+     "groove_agree": 0.9375
+    },
+    "note": "agreement on the newest buffer cases (training cases: an in-sample check, not a test)"
+   },
+   {
+    "night": 7,
+    "dreams": 165,
+    "gaps": {
+     "shift snap": 0.8571428571428571,
+     "shift n": 14,
+     "shift soft": 0.7857142857142857,
+     "shift verbal": 0.9285714285714286,
+     "groove snap": 0.36585365853658536,
+     "groove n": 41,
+     "groove soft": 0.36585365853658536,
+     "groove verbal": 0.36585365853658536
+    },
+    "changed": {
+     "change|kind|torn": [
+      null,
+      "snap"
+     ]
+    },
+    "new_cases": 55,
+    "buffer": 388,
+    "shift_cases": 88,
+    "trained": true,
+    "loss_first": 0.030322037264704706,
+    "loss_last": 0.036157437646761534,
+    "losses": [
+     0.0376,
+     0.0086,
+     0.0149,
+     0.0463,
+     0.0441,
+     0.3869,
+     0.2322,
+     0.0198,
+     0.0182,
+     0.0187,
+     0.0049,
+     0.0747,
+     0.0169,
+     0.1108,
+     0.301,
+     0.0925,
+     0.0047,
+     0.0097,
+     0.0344,
+     0.0198,
+     0.0282,
+     0.0634,
+     0.0143,
+     0.0333,
+     0.0535,
+     0.0144,
+     0.0174,
+     0.0134,
+     0.2843,
+     0.01,
+     0.0497,
+     0.0545,
+     0.0173,
+     0.011,
+     0.0133,
+     0.0034,
+     0.0074,
+     0.0047,
+     0.0029,
+     0.085,
+     0.0012,
+     0.0161,
+     0.0193,
+     0.1016,
+     0.0014,
+     0.0096,
+     0.0135,
+     0.0647,
+     0.0008,
+     0.174,
+     0.0482,
+     0.0087,
+     0.0165,
+     0.0117,
+     0.0091,
+     0.0099,
+     0.1567,
+     0.0017,
+     0.0097,
+     0.0028
+    ],
+    "before": {
+     "shift_agree": 0.84375,
+     "groove_agree": 0.90625
+    },
+    "after": {
+     "shift_agree": 0.96875,
+     "groove_agree": 0.875
+    },
+    "note": "agreement on the newest buffer cases (training cases: an in-sample check, not a test)"
+   },
+   {
+    "night": 8,
+    "dreams": 186,
+    "gaps": {
+     "shift snap": 0.7777777777777778,
+     "shift n": 9,
+     "shift soft": 0.5555555555555556,
+     "shift verbal": 0.7777777777777778,
+     "groove snap": 0.5660377358490566,
+     "groove n": 53,
+     "groove soft": 0.5849056603773585,
+     "groove verbal": 0.5471698113207547
+    },
+    "changed": {},
+    "new_cases": 62,
+    "buffer": 450,
+    "shift_cases": 97,
+    "trained": true,
+    "loss_first": 0.007719403505325318,
+    "loss_last": 0.009248642809689045,
+    "losses": [
+     0.0069,
+     0.0055,
+     0.0112,
+     0.0114,
+     0.0035,
+     0.0033,
+     0.0027,
+     0.0223,
+     0.0183,
+     0.1187,
+     0.0144,
+     0.0023,
+     0.0183,
+     0.005,
+     0.0054,
+     0.0137,
+     0.0049,
+     0.0116,
+     0.0033,
+     0.0098,
+     0.041,
+     0.0031,
+     0.0077,
+     0.0028,
+     0.0076,
+     0.0105,
+     0.0117,
+     0.0112,
+     0.011,
+     0.0061,
+     0.0057,
+     0.0093,
+     0.0106,
+     0.2449,
+     0.0158,
+     0.0029,
+     0.0032,
+     0.0116,
+     0.0151,
+     0.0093,
+     0.0045,
+     0.0619,
+     0.0045,
+     0.0066,
+     0.0094,
+     0.0213,
+     0.0026,
+     0.0339,
+     0.0141,
+     0.0041,
+     0.0057,
+     0.0088,
+     0.026,
+     0.0016,
+     0.0266,
+     0.0221,
+     0.0104,
+     0.0019,
+     0.002,
+     0.0099
+    ],
+    "before": {
+     "shift_agree": 0.9375,
+     "groove_agree": 0.96875
+    },
+    "after": {
+     "shift_agree": 0.9375,
+     "groove_agree": 1.0
+    },
+    "note": "agreement on the newest buffer cases (training cases: an in-sample check, not a test)"
+   }
+  ],
+  "buffer": 450,
+  "adapter_trained": true
+ },
+ "twin": {
+  "day": 8,
+  "energy": 8.7,
+  "table": {
+   "same|opposite|sure": "snap",
+   "same|opposite|torn": "soft",
+   "same|next|sure": "snap",
+   "change|next|sure": "snap",
+   "same|next|torn": "soft",
+   "same|next|lost": "soft",
+   "change|kind|sure": "verbal",
+   "change|season|sure": "snap",
+   "change|rank|sure": "snap",
+   "change|kind|torn": "snap"
+  },
+  "history": [
+   {
+    "day": 1,
+    "stones": 32,
+    "right": 0.5625,
+    "passes": 3.0,
+    "score": 0.2625,
+    "habits": 0,
+    "from_habit": 0.0,
+    "ghosts": {
+     "always snap": {
+      "right": 0.53125,
+      "passes": 2.8125,
+      "score": 0.25
+     },
+     "always verbal": {
+      "right": 0.5625,
+      "passes": 4.65625,
+      "score": 0.09687499999999996
+     },
+     "adaptive (p1)": {
+      "right": 0.5625,
+      "passes": 3.0,
+      "score": 0.2625
+     },
+     "aware (op change)": {
+      "right": 0.625,
+      "passes": 3.25,
+      "score": 0.3
+     },
+     "always snap, consolidated": {
+      "right": 0.53125,
+      "passes": 2.8125,
+      "score": 0.25
+     }
+    }
+   },
+   {
+    "day": 2,
+    "stones": 32,
+    "right": 0.84375,
+    "passes": 3.5,
+    "score": 0.49375,
+    "habits": 7,
+    "from_habit": 0.9464285714285714,
+    "ghosts": {
+     "always snap": {
+      "right": 0.75,
+      "passes": 2.75,
+      "score": 0.475
+     },
+     "always verbal": {
+      "right": 0.78125,
+      "passes": 4.53125,
+      "score": 0.328125
+     },
+     "adaptive (p1)": {
+      "right": 0.75,
+      "passes": 2.875,
+      "score": 0.4625
+     },
+     "aware (op change)": {
+      "right": 0.78125,
+      "passes": 3.125,
+      "score": 0.46874999999999994
+     },
+     "always snap, consolidated": {
+      "right": 0.78125,
+      "passes": 2.75,
+      "score": 0.50625
+     }
+    }
+   },
+   {
+    "day": 3,
+    "stones": 32,
+    "right": 0.6875,
+    "passes": 3.09375,
+    "score": 0.37812499999999993,
+    "habits": 7,
+    "from_habit": 0.9649122807017544,
+    "ghosts": {
+     "always snap": {
+      "right": 0.71875,
+      "passes": 2.78125,
+      "score": 0.440625
+     },
+     "always verbal": {
+      "right": 0.6875,
+      "passes": 4.5625,
+      "score": 0.23124999999999996
+     },
+     "adaptive (p1)": {
+      "right": 0.6875,
+      "passes": 2.90625,
+      "score": 0.396875
+     },
+     "aware (op change)": {
+      "right": 0.65625,
+      "passes": 3.15625,
+      "score": 0.34062499999999996
+     },
+     "always snap, consolidated": {
+      "right": 0.71875,
+      "passes": 2.78125,
+      "score": 0.440625
+     }
+    }
+   },
+   {
+    "day": 4,
+    "stones": 32,
+    "right": 0.6875,
+    "passes": 2.8125,
+    "score": 0.40625,
+    "habits": 7,
+    "from_habit": 0.9259259259259259,
+    "ghosts": {
+     "always snap": {
+      "right": 0.6875,
+      "passes": 2.6875,
+      "score": 0.41875
+     },
+     "always verbal": {
+      "right": 0.53125,
+      "passes": 4.375,
+      "score": 0.09374999999999996
+     },
+     "adaptive (p1)": {
+      "right": 0.71875,
+      "passes": 2.875,
+      "score": 0.43125
+     },
+     "aware (op change)": {
+      "right": 0.71875,
+      "passes": 3.125,
+      "score": 0.40625
+     },
+     "always snap, consolidated": {
+      "right": 0.65625,
+      "passes": 2.6875,
+      "score": 0.3875
+     }
+    }
+   },
+   {
+    "day": 5,
+    "stones": 32,
+    "right": 0.6875,
+    "passes": 2.71875,
+    "score": 0.41562499999999997,
+    "habits": 8,
+    "from_habit": 0.9272727272727272,
+    "ghosts": {
+     "always snap": {
+      "right": 0.6875,
+      "passes": 2.71875,
+      "score": 0.41562499999999997
+     },
+     "always verbal": {
+      "right": 0.75,
+      "passes": 4.46875,
+      "score": 0.303125
+     },
+     "adaptive (p1)": {
+      "right": 0.6875,
+      "passes": 2.78125,
+      "score": 0.409375
+     },
+     "aware (op change)": {
+      "right": 0.71875,
+      "passes": 3.21875,
+      "score": 0.396875
+     },
+     "always snap, consolidated": {
+      "right": 0.71875,
+      "passes": 2.71875,
+      "score": 0.44687499999999997
+     }
+    }
+   },
+   {
+    "day": 6,
+    "stones": 32,
+    "right": 0.625,
+    "passes": 2.65625,
+    "score": 0.359375,
+    "habits": 9,
+    "from_habit": 0.9811320754716981,
+    "ghosts": {
+     "always snap": {
+      "right": 0.65625,
+      "passes": 2.65625,
+      "score": 0.390625
+     },
+     "always verbal": {
+      "right": 0.65625,
+      "passes": 4.375,
+      "score": 0.21874999999999994
+     },
+     "adaptive (p1)": {
+      "right": 0.65625,
+      "passes": 2.71875,
+      "score": 0.38437499999999997
+     },
+     "aware (op change)": {
+      "right": 0.65625,
+      "passes": 3.0,
+      "score": 0.35624999999999996
+     },
+     "always snap, consolidated": {
+      "right": 0.65625,
+      "passes": 2.65625,
+      "score": 0.390625
+     }
+    }
+   },
+   {
+    "day": 7,
+    "stones": 32,
+    "right": 0.5625,
+    "passes": 2.71875,
+    "score": 0.290625,
+    "habits": 9,
+    "from_habit": 0.9636363636363636,
+    "ghosts": {
+     "always snap": {
+      "right": 0.5625,
+      "passes": 2.71875,
+      "score": 0.290625
+     },
+     "always verbal": {
+      "right": 0.65625,
+      "passes": 4.5625,
+      "score": 0.19999999999999996
+     },
+     "adaptive (p1)": {
+      "right": 0.59375,
+      "passes": 2.8125,
+      "score": 0.3125
+     },
+     "aware (op change)": {
+      "right": 0.65625,
+      "passes": 3.21875,
+      "score": 0.334375
+     },
+     "always snap, consolidated": {
+      "right": 0.59375,
+      "passes": 2.71875,
+      "score": 0.321875
+     }
+    }
+   },
+   {
+    "day": 8,
+    "stones": 32,
+    "right": 0.59375,
+    "passes": 3.21875,
+    "score": 0.271875,
+    "habits": 10,
+    "from_habit": 1.0,
+    "ghosts": {
+     "always snap": {
+      "right": 0.5625,
+      "passes": 2.9375,
+      "score": 0.26874999999999993
+     },
+     "always verbal": {
+      "right": 0.5625,
+      "passes": 4.9375,
+      "score": 0.06874999999999996
+     },
+     "adaptive (p1)": {
+      "right": 0.5625,
+      "passes": 3.125,
+      "score": 0.25
+     },
+     "aware (op change)": {
+      "right": 0.625,
+      "passes": 3.28125,
+      "score": 0.296875
+     },
+     "always snap, consolidated": {
+      "right": 0.59375,
+      "passes": 2.9375,
+      "score": 0.3
+     }
+    }
+   }
+  ],
+  "cost": 0.1,
+  "seed": 0,
+  "min_n": 3,
+  "values": {
+   "same|opposite|sure": {
+    "verbal": [
+     36.3,
+     111
+    ],
+    "snap": [
+     45.5,
+     111
+    ],
+    "soft": [
+     45.5,
+     111
+    ]
+   },
+   "same|opposite|torn": {
+    "verbal": [
+     -0.5,
+     14
+    ],
+    "snap": [
+     1.9,
+     14
+    ],
+    "soft": [
+     2.9,
+     14
+    ]
+   },
+   "same|next|sure": {
+    "verbal": [
+     26.7,
+     111
+    ],
+    "snap": [
+     39.8,
+     111
+    ],
+    "soft": [
+     39.8,
+     111
+    ]
+   },
+   "change|next|sure": {
+    "verbal": [
+     -0.0,
+     20
+    ],
+    "snap": [
+     2.0,
+     20
+    ],
+    "soft": [
+     2.0,
+     20
+    ]
+   },
+   "same|next|torn": {
+    "verbal": [
+     -10.1,
+     84
+    ],
+    "snap": [
+     0.2,
+     84
+    ],
+    "soft": [
+     0.3,
+     84
+    ]
+   },
+   "same|next|lost": {
+    "verbal": [
+     -10.2,
+     33
+    ],
+    "snap": [
+     -8.1,
+     33
+    ],
+    "soft": [
+     -6.1,
+     33
+    ]
+   },
+   "change|kind|sure": {
+    "verbal": [
+     37.3,
+     56
+    ],
+    "snap": [
+     35.8,
+     56
+    ],
+    "soft": [
+     35.8,
+     56
+    ]
+   },
+   "change|rank|torn": {
+    "verbal": [
+     0.0,
+     2
+    ],
+    "snap": [
+     0.2,
+     2
+    ],
+    "soft": [
+     0.2,
+     2
+    ]
+   },
+   "change|rank|sure": {
+    "verbal": [
+     2.4,
+     4
+    ],
+    "snap": [
+     2.8,
+     4
+    ],
+    "soft": [
+     2.8,
+     4
+    ]
+   },
+   "change|season|sure": {
+    "verbal": [
+     2.0,
+     5
+    ],
+    "snap": [
+     2.5,
+     5
+    ],
+    "soft": [
+     2.5,
+     5
+    ]
+   },
+   "change|past|sure": {
+    "verbal": [
+     1.1,
+     2
+    ],
+    "snap": [
+     1.3,
+     2
+    ],
+    "soft": [
+     1.3,
+     2
+    ]
+   },
+   "change|season|lost": {
+    "verbal": [
+     -0.6,
+     1
+    ],
+    "snap": [
+     -0.5,
+     1
+    ],
+    "soft": [
+     -0.5,
+     1
+    ]
+   },
+   "change|young|torn": {
+    "verbal": [
+     0.7,
+     1
+    ],
+    "snap": [
+     0.8,
+     1
+    ],
+    "soft": [
+     0.8,
+     1
+    ]
+   },
+   "change|kind|torn": {
+    "verbal": [
+     2.1,
+     3
+    ],
+    "snap": [
+     2.4,
+     3
+    ],
+    "soft": [
+     2.4,
+     3
+    ]
+   },
+   "change|young|sure": {
+    "verbal": [
+     0.4,
+     2
+    ],
+    "snap": [
+     1.6,
+     2
+    ],
+    "soft": [
+     1.6,
+     2
+    ]
+   },
+   "change|next|torn": {
+    "verbal": [
+     0.6,
+     1
+    ],
+    "snap": [
+     0.7,
+     1
+    ],
+    "soft": [
+     0.7,
+     1
+    ]
+   }
+  }
+ },
+ "minutes": 12.9
+}
