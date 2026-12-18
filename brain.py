@@ -187,9 +187,6 @@ class Brain(Creature):
     def _student(self, cases, grad=True):
         """log-probabilities of the next step for each case, with the adapted vector written in its slot."""
         lm, ad = self.m.lm, self.adapter
-        by = {}
-        for i, c in enumerate(cases):
-            by.setdefault(len(c["row"][0]), []).append(i)
         out = [None] * len(cases)
         cur = {}
 
@@ -201,12 +198,16 @@ class Brain(Creature):
         hook = lm.layers[self.m.read].register_forward_hook(put)
         try:
             with torch.set_grad_enabled(grad):
-                for idx in by.values():
+                idx = list(range(len(cases)))                  # one batch, padded on the right (see Machine.run)
+                if idx:
                     V = torch.as_tensor(np.stack([cases[i]["v"] for i in idx]), device=lm.dev, dtype=torch.float32)
                     ops = torch.tensor([ad.op_index(cases[i]["op"]) for i in idx], device=lm.dev)
                     cur["v"], cur["pos"] = ad(V, ops), [cases[i]["row"][1] for i in idx]
-                    x = torch.tensor([cases[i]["row"][0] for i in idx], device=lm.dev)
-                    hh = lm.model.model(input_ids=x, use_cache=False).last_hidden_state[:, -1]
+                    width = max(len(cases[i]["row"][0]) for i in idx)
+                    ids = [cases[i]["row"][0] for i in idx]
+                    x = torch.tensor([r + [r[-1]] * (width - len(r)) for r in ids], device=lm.dev)
+                    last = torch.tensor([len(r) - 1 for r in ids], device=lm.dev)
+                    hh = lm.model.model(input_ids=x, use_cache=False).last_hidden_state[torch.arange(len(idx), device=lm.dev), last]
                     lp = torch.log_softmax(lm.model.lm_head(hh).float(), -1)
                     for j, i in enumerate(idx):
                         out[i] = lp[j]
@@ -353,6 +354,10 @@ def main(argv=None):
     else:
         say(f"loading {a.model} ...")
         lm = L.load(a.model, a.revision)
+    import torch as _t
+    if not a.tiny:
+        say(f"device: {lm.dev}" + (f" ({_t.cuda.get_device_name(0)})" if str(lm.dev).startswith("cuda") else
+                                "  <- NO GPU: torch cannot see CUDA, so everything runs on the CPU and is many times slower"))
     folder = os.path.join(a.out, time.strftime("%Y%m%d-%H%M%S") + "_brain" + ("_tiny" if a.tiny else ""))
     os.makedirs(folder, exist_ok=True)
     m = Machine(lm, seed=a.seed)
@@ -376,6 +381,7 @@ def main(argv=None):
         say(f"day {d['day']}: brain {d['score']:+.3f} (right {d['right']:.2f}, passes {d['passes']:.2f}) | twin "
             f"{dt['score']:+.3f} (right {dt['right']:.2f}, passes {dt['passes']:.2f}) | "
             + "  ".join(f"{k} {v['score']:+.3f}" for k, v in g.items()))
+        t0 = time.time()
         brain.sleep(on_learn=lambda e: None)
         twin.sleep()
         n = brain.nights[-1]
@@ -388,6 +394,7 @@ def main(argv=None):
                 f"groove {n['before']['groove_agree']} -> {n['after']['groove_agree']}")
         else:
             say(f"    {n.get('note')}")
+        say(f"    the night took {time.time() - t0:.0f} s")
         say(f"    habits: brain {len(brain.table)}, twin {len(twin.table)}; brain changed "
             + (", ".join(f"{k}: {x}->{y}" for k, (x, y) in brain.changed.items()) or "nothing"))
         dump()

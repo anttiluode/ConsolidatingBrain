@@ -56,6 +56,20 @@ class T(unittest.TestCase):
         self.assertEqual(len(b.nights), 1)
         self.assertIn("shift snap", b.nights[0]["gaps"])
 
+    def test_right_padding_changes_nothing(self):
+        t1, t2 = self.m.task("Monday", ["next"]), self.m.task("bull", ["female", "young"])
+        rows = [self.m.frame("plunk", t1["steps"][0]["demos"], "Monday"), self.m.frame("vurn", t2["steps"][0]["demos"], None),
+                self.m.frame("vurn", t2["steps"][0]["demos"][:2], "bull")]
+        self.assertGreater(len({len(r[0]) for r in rows}), 1)
+        w = [None, np.ones(self.m.lm.d, np.float32), None]
+        together = self.m.run(rows, writes=w, read=[3], lens=True)
+        for i in range(3):
+            alone = self.m.run([rows[i]], writes=[w[i]], read=[3], lens=True)
+            self.assertTrue(np.allclose(together["lp"][i], alone["lp"][0], atol=1e-4))
+            self.assertTrue(np.array_equal(together["ids"][i], alone["ids"][0]))
+            self.assertTrue(np.allclose(together["states"][3][i], alone["states"][3][0], atol=1e-4))
+            self.assertEqual(together["commit"][i], alone["commit"][0])
+
     def test_save_and_restore(self):
         import tempfile
         b = Brain(self.m, seed=4, rank=8, steps=2)

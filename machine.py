@@ -146,9 +146,10 @@ class Machine:
         if lens:
             out.update(lens_top=np.zeros((n, L), np.int64), lens_p=np.zeros((n, L), np.float32),
                        lens_final=np.zeros((n, L), np.float32), commit=np.zeros(n, np.int64))
-        by = {}
-        for i, (x, _) in enumerate(rows):
-            by.setdefault(len(x), []).append(i)
+        # Rows of different lengths share a batch, padded on the RIGHT: a causal model never lets a token see
+        # what comes after it, so the padding cannot change any real position, and each row is read at its own
+        # last real token. (Grouping only rows of equal length left most batches with one row.)
+        order = sorted(range(n), key=lambda i: len(rows[i][0]))
         cur, got = {}, {}
 
         def put(m, i, o):
@@ -161,36 +162,40 @@ class Machine:
         hooks = [lm.layers[self.read].register_forward_hook(put)]
         want = sorted(set(read) | (set(range(L)) if lens else set()))
         for l in want:
-            hooks.append(lm.layers[l].register_forward_hook(lambda m, i, o, l=l: got.__setitem__(l, _hs(o)[:, -1])))
+            hooks.append(lm.layers[l].register_forward_hook(
+                lambda m, i, o, l=l: got.__setitem__(l, _hs(o)[cur["ar"], cur["last"]])))
         norm, head = lm.model.model.norm, lm.model.lm_head
         try:
-            for part_all in by.values():
-                for s in range(0, len(part_all), batch):
-                    part = part_all[s:s + batch]
-                    cur["w"] = []
-                    for j, i in enumerate(part):
-                        if writes is None or writes[i] is None:
-                            continue
-                        slots, vecs = rows[i][1], writes[i]
-                        if not isinstance(slots, (list, tuple)):          # one slot, one vector
-                            slots, vecs = [slots], [vecs]
-                        cur["w"] += [(j, p, torch.as_tensor(v, device=lm.dev, dtype=lm.dtype)) for p, v in zip(slots, vecs)]
-                    x = torch.tensor([rows[i][0] for i in part], device=lm.dev)
-                    h = lm.model.model(input_ids=x, use_cache=False).last_hidden_state[:, -1]
-                    lp = torch.log_softmax(head(h).float(), -1)
-                    v, ix = lp.topk(keep, -1)
-                    out["ids"][part], out["lp"][part] = ix.cpu().numpy(), v.cpu().numpy()
-                    out["entropy"][part] = (-(lp.exp() * lp).sum(-1)).cpu().numpy()
-                    for l in read:
-                        out["states"][l][part] = got[l].float().cpu().numpy()
-                    if lens:
-                        fin = ix[:, :1]
-                        for l in range(L):
-                            ll = torch.log_softmax(head(norm(got[l])).float(), -1)
-                            pv, pi = ll.max(-1)
-                            out["lens_top"][part, l] = pi.cpu().numpy()
-                            out["lens_p"][part, l] = pv.exp().cpu().numpy()
-                            out["lens_final"][part, l] = ll.gather(1, fin)[:, 0].exp().cpu().numpy()
+            for s in range(0, n, batch):
+                part = order[s:s + batch]
+                cur["w"] = []
+                for j, i in enumerate(part):
+                    if writes is None or writes[i] is None:
+                        continue
+                    slots, vecs = rows[i][1], writes[i]
+                    if not isinstance(slots, (list, tuple)):          # one slot, one vector
+                        slots, vecs = [slots], [vecs]
+                    cur["w"] += [(j, p, torch.as_tensor(v, device=lm.dev, dtype=lm.dtype)) for p, v in zip(slots, vecs)]
+                width = max(len(rows[i][0]) for i in part)
+                x = torch.tensor([rows[i][0] + [rows[i][0][-1]] * (width - len(rows[i][0])) for i in part],
+                                 device=lm.dev)
+                cur["ar"] = torch.arange(len(part), device=lm.dev)
+                cur["last"] = torch.tensor([len(rows[i][0]) - 1 for i in part], device=lm.dev)
+                h = lm.model.model(input_ids=x, use_cache=False).last_hidden_state[cur["ar"], cur["last"]]
+                lp = torch.log_softmax(head(h).float(), -1)
+                v, ix = lp.topk(keep, -1)
+                out["ids"][part], out["lp"][part] = ix.cpu().numpy(), v.cpu().numpy()
+                out["entropy"][part] = (-(lp.exp() * lp).sum(-1)).cpu().numpy()
+                for l in read:
+                    out["states"][l][part] = got[l].float().cpu().numpy()
+                if lens:
+                    fin = ix[:, :1]
+                    for l in range(L):
+                        ll = torch.log_softmax(head(norm(got[l])).float(), -1)
+                        pv, pi = ll.max(-1)
+                        out["lens_top"][part, l] = pi.cpu().numpy()
+                        out["lens_p"][part, l] = pv.exp().cpu().numpy()
+                        out["lens_final"][part, l] = ll.gather(1, fin)[:, 0].exp().cpu().numpy()
         finally:
             for hk in hooks:
                 hk.remove()
