@@ -255,7 +255,7 @@ class Brain(Creature):
         if use_ck:
             try:
                 lm.model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
-                lm.model.train()
+                nn.Module.train(lm.model, True)
             except Exception:
                 use_ck = False
         losses = []
@@ -279,7 +279,7 @@ class Brain(Creature):
         finally:
             if use_ck:
                 lm.model.gradient_checkpointing_disable()
-            lm.model.eval()
+            nn.Module.train(lm.model, False)
             self.adapter.eval()
         after = dict(shift_agree=self.agreement(probe_shift), groove_agree=self.agreement(probe_groove))
         return dict(trained=True, loss_first=float(np.mean(losses[:5])), loss_last=float(np.mean(losses[-5:])),
