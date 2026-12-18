@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consolidating brain</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+  .world { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 320px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; font-size: 13px; }
+  .controls label { color: var(--muted); display: flex; gap: 6px; align-items: center; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+  @media (max-width: 900px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+  .log { display: flex; flex-direction: column; gap: 6px; max-height: 520px; overflow: auto; }
+  .entry { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 13px; cursor: pointer; }
+  .entry .ops { color: var(--muted); font-family: var(--mono); font-size: 12px; }
+  .entry .trace { margin-top: 8px; cursor: default; }
+  tr.flash td { animation: flash 1.6s ease-out; }
+  @keyframes flash { from { box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--warn) 35%, transparent); } to { box-shadow: none; } }
+  .status { font-size: 13px; color: var(--muted); }
+  .status b { color: var(--fg); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Consolidating brain</h1>
+  <span class="meta" id="meta">loading…</span>
+</header>
+<main>
+  <div class="world"><canvas id="cv" width="1200" height="360"></canvas></div>
+  <div class="controls">
+    <button class="btn primary" id="day">Live a day</button>
+    <button class="btn" id="sleep">Sleep</button>
+    <button class="btn" id="auto">Day and night ×</button>
+    <input type="number" id="cycles" value="3" min="1" max="20" style="width:52px">
+    <label>stones per day <input type="range" id="n" min="4" max="16" value="10"><output id="no">10</output></label>
+    <label><input type="checkbox" id="ghosts" checked> measure fixed habits on the same stones</label>
+    <label><input type="checkbox" id="fast"> fast</label>
+    <button class="btn" id="reset">Reset brain</button>
+  </div>
+  <p class="status" id="status"></p>
+  <div class="cols">
+    <div>
+      <h2>Today</h2>
+      <p class="note">Each stone carries a start word and a program. Click one to see how the creature thought it through: every step, every hand-off, and the logit lens.</p>
+      <div class="log" id="log"></div>
+    </div>
+    <div>
+      <h2>Gear shifts in the dreams</h2>
+      <p class="note">Each night, before consolidating: how often a stone came out right with snap (silent, through the adapter), soft, or verbal forced where the operation changes (solid) or repeats (dashed). If sleep moves speech into silence, the snap line climbs toward the verbal line.</p>
+      <div id="gaps"></div>
+      <h2>Habits</h2>
+      <div id="habits"></div>
+      <h2>Days</h2>
+      <div id="curve"></div>
+      <h2>Nights</h2>
+      <div id="nights"></div>
+    </div>
+  </div>
+</main>
+<script src="/duel.js"></script>
+<script src="/creature_report.js"></script>
+<script src="/brain_report.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let INFO = null, ST = null, busy = false;
+const W = {stones: [], cur: -1, x: 80, tx: 80, mode: "idle", bubble: [], night: false, dream: null, t: 0, fruit: [], mood: 0};
+const sleepMs = ms => new Promise(r => setTimeout(r, $("fast").checked ? ms / 6 : ms));
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+// ------------------------------------------------------------------ the world
+function draw() {
+  const cv = $("cv"), g = cv.getContext("2d");
+  const w = cv.width = cv.clientWidth * devicePixelRatio, h = cv.height = cv.clientHeight * devicePixelRatio;
+  g.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  const cw = cv.clientWidth, ch = cv.clientHeight, ground = ch - 90;
+  W.t += 1;
+  // sky
+  const sky = g.createLinearGradient(0, 0, 0, ground);
+  if (W.night) { sky.addColorStop(0, "#0b1026"); sky.addColorStop(1, "#28305a"); }
+  else { sky.addColorStop(0, "#9cc9ef"); sky.addColorStop(1, "#e4f1fb"); }
+  g.fillStyle = sky; g.fillRect(0, 0, cw, ground);
+  if (W.night) {
+    for (let i = 0; i < 60; i++) {
+      const sx = (i * 977) % cw, sy = (i * 431) % (ground - 20);
+      g.globalAlpha = 0.4 + 0.4 * Math.sin(W.t / 30 + i);
+      g.fillStyle = "#fff"; g.fillRect(sx, sy, 1.6, 1.6);
+    }
+    g.globalAlpha = 1;
+    g.fillStyle = "#f3efd2"; g.beginPath(); g.arc(cw - 70, 50, 18, 0, 7); g.fill();
+    g.fillStyle = "#28305a"; g.beginPath(); g.arc(cw - 62, 45, 16, 0, 7); g.fill();
+  } else {
+    g.fillStyle = "#ffd96a"; g.beginPath(); g.arc(cw - 70, 50, 20, 0, 7); g.fill();
+  }
+  // ground
+  g.fillStyle = W.night ? "#1c3a2a" : "#7cc07a"; g.fillRect(0, ground, cw, ch - ground);
+  g.fillStyle = W.night ? "#173022" : "#6aae68"; g.fillRect(0, ground, cw, 6);
+  // stones
+  W.stones.forEach((s, i) => {
+    const sx = s.x, sy = ground - 4;
+    g.fillStyle = s.state === "right" ? (W.night ? "#556" : "#b9b6ad") : s.state === "wrong" ? (W.night ? "#333" : "#8b877d") : (W.night ? "#667" : "#cfccc3");
+    g.beginPath(); g.ellipse(sx, sy - 14, 24, 18, 0, Math.PI, 0); g.lineTo(sx + 24, sy); g.lineTo(sx - 24, sy); g.fill();
+    g.fillStyle = W.night ? "#ccd" : "#2b2a27"; g.font = "600 11px system-ui"; g.textAlign = "center";
+    g.fillText(s.start, sx, sy - 12);
+    g.fillStyle = W.night ? "#99a" : "#5e5b54"; g.font = "9px ui-monospace, monospace";
+    g.fillText(s.cues.join(" "), sx, sy + 14);
+    if (s.state === "right") { g.fillStyle = "#e0533d"; g.beginPath(); g.arc(sx + 18, sy - 30, 5, 0, 7); g.fill(); }
+    if (s.state === "wrong") { g.strokeStyle = W.night ? "#555" : "#5b584f"; g.beginPath(); g.moveTo(sx - 6, sy - 26); g.lineTo(sx + 2, sy - 16); g.lineTo(sx - 3, sy - 8); g.stroke(); }
+  });
+  // creature
+  W.x += (W.tx - W.x) * 0.12;
+  const bob = W.mode === "sleep" ? 0 : Math.sin(W.t / 8) * 2;
+  const cx = W.x, cy = ground - 22 + bob;
+  g.fillStyle = "rgba(0,0,0,.15)"; g.beginPath(); g.ellipse(cx, ground, 22, 5, 0, 0, 7); g.fill();
+  const body = W.night ? "#5f9e9a" : "#4fb3a9";
+  g.fillStyle = body;
+  if (W.mode === "sleep") { g.beginPath(); g.ellipse(cx, ground - 12, 28, 13, 0, 0, 7); g.fill(); }
+  else {
+    g.beginPath(); g.ellipse(cx, cy, 22, 21, 0, 0, 7); g.fill();
+    g.fillRect(cx - 12, cy + 16, 6, 8); g.fillRect(cx + 6, cy + 16, 6, 8);
+  }
+  // eyes
+  const look = W.cur >= 0 && W.stones[W.cur] ? Math.sign(W.stones[W.cur].x - cx) * 2 : 0;
+  if (W.mode === "sleep") {
+    g.strokeStyle = "#1e3b38"; g.lineWidth = 1.5;
+    for (const ex of [-8, 8]) { g.beginPath(); g.arc(cx + ex, ground - 14, 4, 0.2, Math.PI - 0.2); g.stroke(); }
+    g.fillStyle = W.night ? "#dde" : "#333"; g.font = "12px system-ui";
+    const z = (W.t / 40) % 1; g.globalAlpha = 1 - z; g.fillText("z", cx + 24 + z * 14, ground - 30 - z * 30); g.globalAlpha = 1;
+  } else {
+    const blink = (W.t % 180) < 5;
+    for (const ex of [-8, 8]) {
+      g.fillStyle = "#fff"; g.beginPath(); g.ellipse(cx + ex, cy - 4, 5.5, blink ? 1 : 6.5, 0, 0, 7); g.fill();
+      if (!blink) { g.fillStyle = "#1d2b2a"; g.beginPath(); g.arc(cx + ex + look, cy - 3, 2.6, 0, 7); g.fill(); }
+    }
+    g.strokeStyle = "#1e3b38"; g.lineWidth = 1.5; g.beginPath();
+    if (W.mood > 0) g.arc(cx, cy + 6, 6, 0.2, Math.PI - 0.2); else if (W.mood < 0) g.arc(cx, cy + 12, 5, Math.PI + 0.4, -0.4); else { g.moveTo(cx - 4, cy + 9); g.lineTo(cx + 4, cy + 9); }
+    g.stroke();
+  }
+  // thought or dream bubble
+  const lines = W.mode === "sleep" ? (W.dream || []) : W.bubble;
+  if (lines.length) {
+    g.font = "12px ui-monospace, monospace"; g.textAlign = "left";
+    const bw = Math.min(cw - 20, Math.max(...lines.map(l => g.measureText(l.text).width)) + 24);
+    const bh = 16 * lines.length + 16;
+    let bx = Math.min(Math.max(10, cx - bw / 2), cw - bw - 10), by = Math.max(8, cy - 46 - bh);
+    g.fillStyle = W.night ? "rgba(30,32,60,.92)" : "rgba(255,255,255,.94)";
+    g.strokeStyle = W.night ? "#556" : "#cfccc3";
+    g.beginPath(); g.roundRect(bx, by, bw, bh, 10); g.fill(); g.stroke();
+    for (const [dx, r] of [[0, 5], [8, 3]]) { g.beginPath(); g.arc(cx + dx, by + bh + 8 + dx, r, 0, 7); g.fill(); g.stroke(); }
+    lines.forEach((l, i) => {
+      if (l.route) { g.fillStyle = css("--" + l.route) || "#888"; g.beginPath(); g.arc(bx + 12, by + 14 + 16 * i, 4, 0, 7); g.fill(); }
+      g.fillStyle = l.color || (W.night ? "#e8e8f0" : "#2b2a27");
+      g.fillText(l.text, bx + 22, by + 18 + 16 * i);
+    });
+  }
+  requestAnimationFrame(draw);
+}
+
+function layout(stones) {
+  const cw = $("cv").clientWidth;
+  W.stones = stones.map((s, i) => ({...s, x: 70 + i * (cw - 140) / Math.max(1, stones.length - 1), state: "new"}));
+}
+
+// ------------------------------------------------------------------ talking to the server
+function stream(url, handlers) {
+  return new Promise((resolve, reject) => {
+    const queue = [];
+    let done = false, running = false;
+    const src = new EventSource(url);
+    const pump = async () => {
+      if (running) return; running = true;
+      while (queue.length) { const [ev, data] = queue.shift(); await handlers[ev](data); }
+      running = false;
+      if (done) resolve();
+    };
+    for (const ev of Object.keys(handlers)) src.addEventListener(ev, e => { queue.push([ev, JSON.parse(e.data)]); pump(); });
+    src.addEventListener("end", () => { src.close(); done = true; if (!running && !queue.length) resolve(); else pump(); });
+    src.addEventListener("fail", e => { src.close(); reject(new Error(JSON.parse(e.data).error)); });
+    src.onerror = () => { if (!done) { src.close(); reject(new Error("connection lost")); } };
+  });
+}
+
+function refreshSide(flash) {
+  $("habits").innerHTML = habitTableHTML(ST, flash);
+  $("gaps").innerHTML = gapChart(ST.nights || []);
+  $("curve").innerHTML = dayChart(ST.history, "score");
+  $("nights").innerHTML = nightsTable(ST.nights || []);
+  $("meta").textContent = `${INFO.model} · day ${ST.day} · ${Object.keys(ST.table).length} habits · adapter ${ST.adapter_trained ? "consolidated" : "untouched"}`;
+}
+
+async function liveDay() {
+  W.night = false; W.mode = "idle"; W.dream = null; W.bubble = []; W.mood = 0;
+  $("log").innerHTML = "";
+  $("status").innerHTML = "Waking up…";
+  let energy = 0;
+  const steps = {};
+  await stream(`/api/brain/day?n=${$("n").value}&ghosts=${$("ghosts").checked ? 1 : 0}`, {
+    stones: async d => { layout(d.stones); W.x = W.tx = 30; await sleepMs(500); },
+    begin: async d => {
+      W.cur = d.i; W.tx = W.stones[d.i].x - 40; W.mode = "walk"; W.mood = 0;
+      W.bubble = [{text: `${W.stones[d.i].start}: ${W.stones[d.i].ops.join(" → ")}`}];
+      steps[d.i] = [];
+      await sleepMs(650);
+    },
+    step: async d => {
+      steps[d.i].push(d.rec);
+      const r = d.rec;
+      W.bubble.push({text: `${r.op}: ${r.top[0][0]} (${r.p1.toFixed(2)})`, route: r.route === "start" ? null : r.route});
+      await sleepMs(380);
+    },
+    stone: async d => {
+      energy = d.energy;
+      W.stones[d.i].state = d.right ? "right" : "wrong";
+      W.mood = d.right ? 1 : -1;
+      W.bubble.push({text: d.right ? `✓ ${d.answer}  (${d.passes} passes)` : `✗ ${d.answer}, wanted ${(d.wanted || []).join(" / ")}`, color: d.right ? css("--good") : css("--bad")});
+      const s = W.stones[d.i];
+      const habit = d.habit.filter(Boolean).length;
+      $("log").insertAdjacentHTML("beforeend", `<div class="entry" data-i="${d.i}"><b>${cesc(s.start)}</b> <span class="ops">${s.ops.map(cesc).join(" → ")}</span>
+        ${d.right ? `<span class="verdict good">${cesc(d.answer)}</span>` : `<span class="verdict bad">${cesc(d.answer)} · wanted ${cesc((d.wanted || []).join(" / "))}</span>`}
+        <span class="note">${d.passes} passes · ${d.routes.map(r => `<span class="pill ${r}">${r}</span>`).join(" ")}${habit ? ` · ${habit} from habit` : ""}</span></div>`);
+      const el = $("log").lastElementChild, rec = steps[d.i];
+      el.onclick = e => { if (e.target.closest(".trace")) return; const t = el.querySelector(".trace"); if (t) t.remove(); else el.insertAdjacentHTML("beforeend", `<div class="trace">${traceHTML(rec, INFO.n_blocks)}</div>`); };
+      $("status").innerHTML = `Day ${ST.day + 1}: energy <b>${energy.toFixed(2)}</b>`;
+      await sleepMs(700);
+    },
+    ghosts: async d => { $("status").insertAdjacentHTML("beforeend", ` · fixed habits on the same stones: ${Object.entries(d).map(([k, v]) => `${cesc(k)} ${v.score.toFixed(3)}`).join(", ")}`); },
+    state: async d => { ST = d; refreshSide(); },
+  });
+  W.bubble = []; W.cur = -1; W.tx = 40;
+  const last = ST.history[ST.history.length - 1];
+  $("status").innerHTML = `Day ${last.day} done: score <b>${last.score.toFixed(3)}</b> per stone, ${Math.round(100 * last.right)}% right, ${last.passes.toFixed(2)} passes, ${Math.round(100 * last.from_habit)}% of hand-offs from habits.`;
+}
+
+async function sleepNight() {
+  W.night = true; W.mode = "sleep"; W.bubble = []; W.tx = W.x;
+  $("status").innerHTML = "Sleeping: dreaming every hand-off of the day three ways, then consolidating…";
+  let n = 0;
+  await stream("/api/brain/sleep", {
+    dream: async d => {
+      n++;
+      W.dream = [{text: `${d.start}: ${d.ops.join(" → ")}, hand-off ${d.h}`}].concat(["snap", "soft", "verbal"].map(r => {
+        const t = d.tries[r];
+        return {text: `${r.padEnd(6)} ${t.right ? "✓" : "✗"} ${t.answer}  ${t.score >= 0 ? "+" : ""}${t.score.toFixed(2)}`, route: r};
+      }));
+      await sleepMs(260);
+    },
+    habits: async d => {
+      const ch = Object.entries(d.changed);
+      const g = d.gaps;
+      $("status").innerHTML = `Dreamt ${n} hand-offs. Gear shifts right: snap ${cf(g["shift snap"])}, soft ${cf(g["shift soft"])}, verbal ${cf(g["shift verbal"])} (${g["shift n"]} dreams). `
+        + (ch.length ? `New habits: ${ch.map(([k, [a, b]]) => `${cesc(k.replaceAll("|", " · "))}: ${a || "p1 rule"} → <b>${b}</b>`).join("; ")}` : "No habit changed.") + " Consolidating…";
+      W.dream = [{text: "consolidating: speech → silence"}];
+    },
+    learn: async d => {
+      W.dream = [{text: "consolidating: speech → silence"}, {text: `step ${d.step}/${d.steps}   loss ${d.loss.toFixed(3)}`, route: "snap"},
+        {text: "█".repeat(Math.round(20 * d.step / d.steps)).padEnd(20, "░")}];
+      await sleepMs(60);
+    },
+    slept: async d => {
+      ST = d.state;
+      const night = ST.nights[ST.nights.length - 1];
+      refreshSide(Object.keys(night.changed || {}));
+      $("status").insertAdjacentHTML("beforeend", night.trained
+        ? ` Done: loss ${cf(night.loss_first, 3)} → ${cf(night.loss_last, 3)} on ${night.buffer} remembered hand-offs (${night.shift_cases} gear shifts).`
+        : ` ${cesc(night.note || "")}`);
+    },
+  });
+  await sleepMs(900);
+  W.dream = [{text: "zzz… (consolidated until morning)"}];
+}
+
+async function guard(fn) {
+  if (busy) return; busy = true;
+  document.querySelectorAll(".controls button").forEach(b => b.disabled = true);
+  try { await fn(); } catch (e) { $("status").textContent = "Error: " + e.message; }
+  busy = false;
+  document.querySelectorAll(".controls button").forEach(b => b.disabled = false);
+}
+
+async function init() {
+  INFO = await (await fetch("/api/info")).json();
+  ST = await (await fetch("/api/brain/state")).json();
+  refreshSide();
+  $("status").textContent = ST.day ? `Day ${ST.day} lived. Sleep, or live another day.` : "A new brain. No habits and nothing consolidated yet: every hand-off uses the p1 rule.";
+  requestAnimationFrame(draw);
+}
+$("n").oninput = () => $("no").textContent = $("n").value;
+$("day").onclick = () => guard(liveDay);
+$("sleep").onclick = () => guard(sleepNight);
+$("auto").onclick = () => guard(async () => { for (let i = 0; i < +$("cycles").value; i++) { await liveDay(); await sleepNight(); } });
+$("reset").onclick = () => guard(async () => { if (!confirm("Forget every habit and everything consolidated, and start from day 0?")) return; ST = await (await fetch("/api/brain/reset")).json(); refreshSide(); $("log").innerHTML = ""; W.stones = []; $("status").textContent = "A new brain."; });
+init();
+</script>
+</body>
+</html>
