@@ -100,7 +100,46 @@ still runs out of memory, try `--batch 4`.
 
 ## Results
 
-Not run yet on the real model. Everything has only been tested on the tiny random model.
+### First run: `runs/20261218-162401_brain` (Qwen3-1.7B, 8 days × 32 stones, 12.9 min)
+
+Score = right − 0.1 × passes. Brain and twin see the same stones every day; the only difference is the nightly
+adapter.
+
+| day | brain right / passes / score | twin right / passes / score | always snap | snap + adapter | aware | always verbal |
+|---|---|---|---|---|---|---|
+| 1 | .56 / 3.00 / .263 | .56 / 3.00 / .263 | .250 | .250 | .300 | .097 |
+| 2 | .84 / 3.50 / .494 | .84 / 3.50 / .494 | .475 | .506 | .469 | .328 |
+| 3 | .72 / 2.84 / .434 | .69 / 3.09 / .378 | .441 | .441 | .341 | .231 |
+| 4 | .72 / 2.81 / .438 | .69 / 2.81 / .406 | .419 | .388 | .406 | .094 |
+| 5 | .72 / 2.72 / .447 | .69 / 2.72 / .416 | .416 | .447 | .397 | .303 |
+| 6 | .62 / 2.66 / .359 | .62 / 2.66 / .359 | .391 | .391 | .356 | .219 |
+| 7 | .62 / 2.72 / .353 | .56 / 2.72 / .291 | .291 | .322 | .334 | .200 |
+| 8 | .62 / 2.94 / .331 | .59 / 3.22 / .272 | .269 | .300 | .297 | .069 |
+| mean | **.390** | .360 | .369 | | .363 | .181 |
+
+**What worked (small, but always in one direction)**
+- **The brain never scored below its twin.** It was ahead on 5 of 8 days and level on 3. Over 256 stones that is
+  about 6 more stones right, plus fewer passes on days 3 and 8. It has the best mean score of everything here.
+- **The adapter alone helps the silent route.** "Snap + adapter" against plain "always snap" on the same stones:
+  better on 4 days, worse on 1 (day 4), level on 3 (day 1 is before any night, so level by construction).
+- **One habit flipped because of consolidation.** On night 2 the brain moved `change|kind|sure` from verbal to
+  snap; the twin kept verbal there until the end. `change|next|sure` flipped to snap in both, so that one is the
+  habit table, not the adapter.
+- **The groove survived.** In-sample agreement on repeat hand-offs stayed 0.88–1.00 after training.
+- **Speed:** 12.9 minutes for 8 days, so the batching fix worked.
+
+**What did not show / is too small to call**
+- **The gear-shift gap is not measurably closing.** Night 1: snap 0.77 against verbal 0.92. After that snap is
+  level with or above verbal on most nights, but each night has only 9–15 gear-shift dreams, so one stone moves
+  the number by 7–11 points. Snap already matched verbal on night 2, which is too early to credit the adapter.
+- **Everything falls after day 2**, the fixed habits too (always snap .475 → .269). That is the stones getting
+  harder or noise, not forgetting; the twin falls the same way.
+- **The margin is a handful of stones.** A sign test over 5 wins, 0 losses is suggestive, not proof. More days or
+  more stones per day would settle it.
+
+So: consolidation gives a small, consistent edge over the same creature without it. It does not yet show the
+big effect the design aimed at (silent thought taking over gear shifts), because gear shifts are rare in these
+programs.
 
 ## Honest limits, before any result
 
